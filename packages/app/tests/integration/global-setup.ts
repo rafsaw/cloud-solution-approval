@@ -1,9 +1,11 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
+import { mkdir, rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import { fileURLToPath } from "node:url";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import type { TestProject } from "vitest/node";
+import { screenshotDir } from "./browser";
 import { run } from "./process";
 
 declare module "vitest" {
@@ -28,6 +30,10 @@ export default async function setup(project: TestProject): Promise<() => Promise
   if (!existsSync(`${appDir}.next/BUILD_ID`)) {
     throw new Error("No production build found. Run `npm run build` before `npm run test:integration`.");
   }
+
+  // Only this run's screenshots end up in the CI artifact.
+  await rm(screenshotDir, { recursive: true, force: true });
+  await mkdir(screenshotDir, { recursive: true });
 
   const container = await new PostgreSqlContainer(POSTGRES_IMAGE)
     .withDatabase("cloud_solution_approval")

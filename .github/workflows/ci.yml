@@ -103,3 +103,11 @@ jobs:
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
       - run: npm run test:integration
+      - name: Upload page screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-screenshots
+          path: test-results/screenshots/
+          if-no-files-found: error
+          retention-days: 7

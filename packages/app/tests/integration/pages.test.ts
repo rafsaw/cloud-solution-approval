@@ -14,6 +14,8 @@ afterAll(async () => {
 
 describe("public site and admin panel (production build, seeded database)", () => {
   it("lists the seeded solutions with stage, status and approval progress", async () => {
+    await browser.waitForText("3 of 6 elements approved"); // streamed content, not the Suspense fallback
+    await browser.screenshot("01-public-site");
     expect(await browser.title()).toBe("Cloud Solution Approval");
     expect(await browser.count("main li")).toBe(3);
 
@@ -28,6 +30,7 @@ describe("public site and admin panel (production build, seeded database)", () =
     await browser.clickRole("link", "Admin panel →");
     await browser.waitForUrl("**/admin");
     await browser.waitForText("Managed PostgreSQL");
+    await browser.screenshot("02-admin-panel");
 
     expect(await browser.title()).toBe("Admin · Cloud Solution Approval");
     expect(await browser.count("main table")).toBe(3); // React streaming leaves empty <table hidden> under <body>
@@ -43,6 +46,7 @@ describe("public site and admin panel (production build, seeded database)", () =
   it("links back to the public site", async () => {
     await browser.clickRole("link", "View public site");
     await browser.waitForText("3 of 6 elements approved");
+    await browser.screenshot("03-public-site-after-navigating-back");
 
     expect(new URL(await browser.url()).pathname).toBe("/");
   });

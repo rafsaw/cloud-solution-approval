@@ -38,3 +38,8 @@ Status: done
 - Covers: implementation notes in the spec (section 7), spec moved to `implemented/`, journal status `done`.
 - Verified: on PR #3 all four jobs passed on GitHub (Build 47 s, Lint and typecheck 1 min 6 s, Unit tests 40 s: 26 files at 100 %, Integration tests 1 min 30 s: 2 files / 9 tests, Chrome sandbox on after the AppArmor sysctl).
 - Remaining: owner marks the four checks as required in branch protection (a GitHub setting).
+
+### 2026-12-06 — Screenshots of every visited page as a CI artifact
+- Covers: `Browser.screenshot(name)` (full-page PNG via `agent-browser screenshot --full`, fails on a missing/empty file); screenshots `01-public-site`, `02-admin-panel`, `03-public-site-after-navigating-back`; global setup empties `test-results/screenshots/` per run; `.gitignore`; CI step "Upload page screenshots" (`integration-screenshots`, on every non-cancelled run, error if no files); `AGENTS.md` and spec notes. User request before merging PR #3.
+- Decisions/pitfalls: the first screenshot waits for the streamed text so it never captures the Suspense fallback. Verified locally: 9 tests pass, 3 PNGs (1280×577, 1280×1288, 1280×577) checked visually.
+- Remaining: CI on PR #3 must pass with the new artifact.

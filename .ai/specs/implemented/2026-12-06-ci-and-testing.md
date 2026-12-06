@@ -100,4 +100,5 @@ Branch protection, dependency/secret scanning, Node 24/26 upgrade, deployment, P
 | Unit tests without a database | `initOrm()` connects lazily: entities are created in memory, `onCreate` hooks run via `computeChangeSets()`, the `em` query method is spied on |
 | Integration harness | `global-setup.ts` is the only test file allowed to read `process.env` (lint exception, `AGENTS.md`); empty `<table hidden>` placeholders from React streaming → selectors scoped to `main` |
 | CI | Chrome sandbox kept on Ubuntu 24.04 by lifting `kernel.apparmor_restrict_unprivileged_userns`; coverage report uploaded as an artifact |
+| Visual evidence (added before merge, user request) | `Browser.screenshot()` saves a full-page PNG of every visited page (public site, admin panel, public site after navigating back) to `test-results/screenshots/`; the integration job uploads it as the `integration-screenshots` artifact on every run (`!cancelled()`, `if-no-files-found: error`) next to `coverage` |
 | `npm audit` | 7 moderate findings in testcontainers' transitive `glob`/`minimatch` (dev only). The suggested fix downgrades testcontainers to 10.x, so it was not applied |

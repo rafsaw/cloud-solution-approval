@@ -249,7 +249,7 @@ Source: spec `.ai/specs/implemented/2026-12-06-ci-and-testing.md`; principles fr
 
 - **Unit tests** need no database, network or browser. Replace only true externals: the database (an ORM from `initOrm()` connects lazily, so entities can be created and `onCreate` hooks run with `em.getUnitOfWork().computeChangeSets()`; spy on the `em` query method), the DI container for pages and actions (`vi.mock("@/server/container")`), `next/server` `connection()`, `next/font`. Never mock the module under test.
 - Client and synchronous components: Testing Library (`render`, `screen`, queries by role and text). **Async Server Components**: `renderServerComponent()` from `test/render-server-component.ts` (Testing Library cannot render them). Components that render `<html>` (layouts, `global-error.tsx`): `renderToStaticMarkup`.
-- **Integration tests** run against the production build (`npm run build` first) and an ephemeral PostgreSQL started by Testcontainers (Docker required), migrated and seeded through the MikroORM CLI. Pages are driven with **agent-browser** through `tests/integration/browser.ts`. Before the first local run: `npx agent-browser install`. Every user-visible flow (new page, form, navigation) gets an integration test; database behaviour that a unit test cannot show (queries, ordering, constraints) is tested there too.
+- **Integration tests** run against the production build (`npm run build` first) and an ephemeral PostgreSQL started by Testcontainers (Docker required), migrated and seeded through the MikroORM CLI. Pages are driven with **agent-browser** through `tests/integration/browser.ts`. Before the first local run: `npx agent-browser install`. Every page a test visits is captured with `browser.screenshot("NN-name")` once its content has loaded (full-page PNG in `test-results/screenshots/`, git-ignored, emptied at the start of each run); a missing screenshot fails the test. Every user-visible flow (new page, form, navigation) gets an integration test; database behaviour that a unit test cannot show (queries, ordering, constraints) is tested there too.
 - Pure rules in `@csa/core` (authorization, workflow, schemas) are tested for the allowed and the denied case. Each service use case is tested for success, for an actor who is not allowed, and for its main domain failure.
 - A bug fix starts with a test that reproduces the bug.
 - Tests are deterministic: time and randomness that affect outcomes are injected. Test data is fictional.
@@ -257,7 +257,7 @@ Source: spec `.ai/specs/implemented/2026-12-06-ci-and-testing.md`; principles fr
 
 ### CI
 
-`.github/workflows/ci.yml` runs on every pull request (and on pushes to `main`) with Node.js 22. Jobs: `Lint and typecheck`, `Unit tests (100% coverage)`, `Build`, `Integration tests`. A pull request is merged only when all of them pass.
+`.github/workflows/ci.yml` runs on every pull request (and on pushes to `main`) with Node.js 22. Jobs: `Lint and typecheck`, `Unit tests (100% coverage)`, `Build`, `Integration tests`. Every run, passed or failed, uploads the artifacts `coverage` (HTML report) and `integration-screenshots` (visual evidence of each visited page), kept 7 days. A pull request is merged only when all of them pass.
 
 ## Example and seed data
 
