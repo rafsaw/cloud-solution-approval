@@ -13,6 +13,16 @@ The system shows which elements are already approved and which still need approv
 
 A solution can be at one of three stages: **POC**, **MVP**, or **Production**.
 
+## Product scope
+
+- **Multiple clients and projects.** The system serves multiple clients (business units) and multiple projects. Data and approvals are scoped per client / project, not only per vendor.
+- **Stage drives the process.** The solution stage (POC / MVP / Production) determines the required environments and how strict the approval process is.
+- **Local accounts only.** At this stage all users sign in with local accounts managed by this application. Company SSO, Microsoft Entra ID / Active Directory, OIDC and SAML are out of scope for now and may come much later.
+- **Not in scope now.** No payments. Cloud cost estimation is a later, nice-to-have feature. Integrations with the cloud tenant and with Azure DevOps / GitHub come later.
+- **Details are not defined yet.** The detailed product scope (features, roles, workflow) will be defined in a separate discovery step. Do not assume it.
+
+The current data model (see Architecture) is a technical vertical slice and does not yet reflect clients and projects.
+
 ## Tech Stack
 
 - [Next.js](https://nextjs.org/) (App Router, Turbopack) + React + TypeScript
@@ -21,6 +31,8 @@ A solution can be at one of three stages: **POC**, **MVP**, or **Production**.
 - [Tailwind CSS](https://tailwindcss.com/) for the frontend (public) pages
 - [shadcn/ui](https://ui.shadcn.com/) for the backend (admin) pages
 - npm workspaces monorepo
+- [Zod](https://zod.dev/) for validation, [pino](https://getpino.io/) for structured logging
+- ESLint with type-aware [typescript-eslint](https://typescript-eslint.io/) rules and [eslint-plugin-boundaries](https://www.jsboundaries.dev/) for package and layer boundaries
 
 ## Architecture
 
@@ -51,7 +63,7 @@ flowchart LR
 
 **Database changes.** Entities are defined with MikroORM `defineEntity`; every schema change goes through a generated, reviewed migration in `packages/db/src/migrations`.
 
-Coding conventions and the mandatory AI workflow are described in [`AGENTS.md`](AGENTS.md).
+Architecture rules, design patterns, coding standards and the mandatory AI workflow are described in [`AGENTS.md`](AGENTS.md).
 
 ## Getting Started
 
@@ -59,7 +71,7 @@ Requirements: Node.js 22+, Docker.
 
 ```bash
 npm install
-cp .env.example .env     # database connection & pool settings
+cp .env.example .env     # database connection, pool and log settings
 npm run db:up            # start PostgreSQL in Docker
 npm run db:migrate       # apply migrations
 npm run db:seed          # load fictional example data

@@ -1,7 +1,8 @@
+import "server-only";
 import type { ApprovalStatus, SolutionElementKind, SolutionStage } from "@csa/core";
-import { Solution, type EntityManager } from "@csa/db";
+import { Solution, type EntityManager, type Loaded } from "@csa/db";
 
-export type SolutionSummary = {
+export type SolutionSummaryDto = {
   id: string;
   name: string;
   description: string | null;
@@ -17,6 +18,26 @@ export type SolutionSummary = {
   }>;
 };
 
+export function toSolutionSummaryDto(
+  solution: Loaded<Solution, "vendor" | "elements">,
+): SolutionSummaryDto {
+  return {
+    id: solution.id,
+    name: solution.name,
+    description: solution.description ?? null,
+    vendorName: solution.vendor.name,
+    stage: solution.stage,
+    status: solution.status,
+    elements: solution.elements.getItems().map((element) => ({
+      id: element.id,
+      kind: element.kind,
+      name: element.name,
+      version: element.version ?? null,
+      status: element.status,
+    })),
+  };
+}
+
 /** Read-side application service for solutions. Registered as SCOPED (one per request). */
 export class SolutionService {
   private readonly em: EntityManager;
@@ -25,27 +46,12 @@ export class SolutionService {
     this.em = em;
   }
 
-  /** Returns all solutions with vendor and elements, mapped to plain serializable objects. */
-  async listSolutions(): Promise<SolutionSummary[]> {
+  /** Returns all solutions with vendor and elements. */
+  async listSolutions(): Promise<SolutionSummaryDto[]> {
     const solutions = await this.em.findAll(Solution, {
       populate: ["vendor", "elements"],
       orderBy: { name: "asc", elements: { kind: "asc", name: "asc" } },
     });
-
-    return solutions.map((s) => ({
-      id: s.id,
-      name: s.name,
-      description: s.description ?? null,
-      vendorName: s.vendor.name,
-      stage: s.stage,
-      status: s.status,
-      elements: s.elements.getItems().map((e) => ({
-        id: e.id,
-        kind: e.kind,
-        name: e.name,
-        version: e.version ?? null,
-        status: e.status,
-      })),
-    }));
+    return solutions.map(toSolutionSummaryDto);
   }
 }
