@@ -12,18 +12,22 @@ const rootEnv = fileURLToPath(new URL("../../../.env", import.meta.url));
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
 const srcDir = fileURLToPath(new URL(".", import.meta.url));
+// The CLI loads every matching file in these folders; colocated unit tests must not be run as code.
+const notDeclarationOrTest = "!(*.d|*.test)";
 
 export default createOrmConfig({
   extensions: [Migrator, SeedManager],
   migrations: {
     path: `${srcDir}migrations`,
     pathTs: `${srcDir}migrations`,
+    glob: `${notDeclarationOrTest}.{js,ts,cjs}`,
     transactional: true,
     snapshot: true,
   },
   seeder: {
     path: `${srcDir}seeders`,
     pathTs: `${srcDir}seeders`,
+    glob: `${notDeclarationOrTest}.{js,ts}`,
     defaultSeeder: "DatabaseSeeder",
   },
 });
