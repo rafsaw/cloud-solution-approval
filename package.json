@@ -2,25 +2,25 @@
   "name": "cloud-solution-approval",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.5.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "dev": "npm run dev -w @csa/app",
+    "build": "npm run build -w @csa/app",
+    "start": "npm run start -w @csa/app",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run migrate -w @csa/db",
+    "db:migration:create": "npm run migration:create -w @csa/db",
+    "db:seed": "npm run seed -w @csa/db"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.0",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
+    "eslint-config-next": "^16.5.0",
+    "typescript": "^5.9.3"
   }
 }

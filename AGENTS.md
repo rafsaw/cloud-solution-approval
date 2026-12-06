@@ -1,24 +1,89 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# AGENTS.md — Cloud Solution Approval
 
-## This is NOT the Next.js you know
+Cloud Solution Approval is a standalone framework for reviewing and approving cloud solutions proposed by vendors (see `README.md`). These rules are binding for every coding agent and contributor.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Next.js version notice
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+The Next.js app lives in `packages/app`. Its `next dev` maintains a managed block in **`packages/app/AGENTS.md`** ("This is NOT the Next.js you know") — read it. This Next.js version has breaking changes compared to your training data: **read the relevant guide in `node_modules/next/dist/docs/` (hoisted to the repo root) before writing any Next.js code**, and heed deprecation notices. Commit changes `next dev` makes to `packages/app/AGENTS.md`.
 
-<!-- END:nextjs-agent-rules -->
+## Tech stack (fixed — do not substitute)
 
-<!-- BEGIN:nextjs-agent-upgrade -->
+| Concern | Choice |
+| --- | --- |
+| Framework | Latest **Next.js** (App Router, Turbopack, `cacheComponents`) + **React** + **TypeScript** (strict) |
+| Database | **PostgreSQL** (local: `docker-compose.yml`) |
+| Data access | **MikroORM** (`@mikro-orm/postgresql`) — entities, migrations, seeders, connection pooling |
+| Dependency injection | **Awilix** (PROXY injection mode, strict) |
+| Frontend (public) pages | **Tailwind CSS** (plain utilities) |
+| Backend (admin) pages | **shadcn/ui** (on Tailwind), components live in `@csa/ui` |
+| Monorepo | **npm workspaces** (`packages/*`), one root `package-lock.json` |
 
-## Next.js upgrade reminders
+Do not add another ORM/query builder, DI library, CSS framework or component library without agreeing it first (and updating this file).
 
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+## Monorepo layout
 
-<!-- END:nextjs-agent-upgrade -->
+```
+packages/
+├── app/   @csa/app   Next.js application — composition root
+│   ├── src/app/(site)/         FRONTEND pages, own root layout, plain Tailwind (globals.css)
+│   ├── src/app/(admin)/admin/  BACKEND pages, own root layout, shadcn/ui (@csa/ui/globals.css)
+│   └── src/server/             server-only code: container.ts (Awilix), services/
+├── core/  @csa/core  reusable, framework-agnostic: domain types/enums, errors, DI helpers
+├── db/    @csa/db    data management: MikroORM config, entities, migrations, seeders
+└── ui/    @csa/ui    reusable UI: shadcn/ui components, cn(), shadcn theme (globals.css)
+```
 
-## Project
+### Package rules
 
-Cloud Solution Approval — a standalone framework for reviewing and approving cloud solutions proposed by vendors (see `README.md`). Stack: Next.js (App Router), React, TypeScript, Tailwind. Commands: `npm run dev`, `npm run build`, `npm run lint`.
+- **Dependency direction:** `app → core, db, ui`; `db → core`; `core` and `ui` depend on no internal package. Never import `app` from another package, never import `db` from `ui` or `core`.
+- **`core`** must not import Next.js, React or MikroORM. Domain vocabulary (e.g. `SolutionStage`, `ApprovalStatus`, `SolutionElementKind`) is defined here as `const` objects + union types and reused everywhere.
+- **`db`** owns everything MikroORM: entities, `createOrmConfig()`, `initOrm()`, migrations, seeders. Other packages never configure the ORM themselves.
+- **`ui`** holds presentational components only — no data fetching, no server code.
+- **`app`** wires things together: DI registrations, application services, pages, route handlers, server actions.
+- Packages are consumed **as TypeScript source** (no build step): each package's `exports` points at `src/`. Turbopack transpiles workspace packages automatically.
+- Internal dependencies are declared as `"@csa/<name>": "*"`. Add dependencies to the package that uses them: `npm install <pkg> -w @csa/<name>`. Shared dev tooling (TypeScript, ESLint) lives in the root `package.json`.
+- Shared compiler settings: `tsconfig.base.json`; each package extends it. Library packages share the root `eslint.config.mjs`; `packages/app` has its own (Next.js rules).
+
+## Data layer (MikroORM)
+
+- Define entities with **`defineEntity` + `setClass`** (no decorators, no `reflect-metadata`), one entity per file in `packages/db/src/entities/`, and add it to the explicit `entities` array in `entities/index.ts` (no folder globbing — it must work inside the Next.js bundle).
+- Primary keys are UUIDs generated in the app (`p.uuid().primary().onCreate(() => randomUUID())`). Index foreign keys (`.index()`). Enums use native PostgreSQL enums (`.nativeEnumName(...)`) with values from `@csa/core`.
+- **Schema changes only via migrations:** change the entity → `npm run db:migration:create` → review the generated file in `packages/db/src/migrations/` → `npm run db:migrate`. Never use `schema:update` against shared databases, never edit an applied migration.
+- Seeders live in `packages/db/src/seeders/` (`DatabaseSeeder` is the default) and must be idempotent.
+- Connection settings come from env (`DATABASE_URL`, `DB_POOL_MIN`, `DB_POOL_MAX`, `DB_DEBUG`) via the single root `.env` (template: `.env.example`), loaded by both `packages/app/next.config.ts` and the MikroORM CLI config. Never commit `.env`.
+- Migrator/SeedManager are registered only in the CLI config (`packages/db/src/mikro-orm.config.ts`); the app runtime uses `initOrm()`.
+- `@mikro-orm/*` packages are listed in `serverExternalPackages` in `next.config.ts` — keep that list in sync when adding MikroORM packages.
+
+## Dependency injection (Awilix)
+
+- The container is created with `createDiContainer()` from `@csa/core` (PROXY mode: constructors receive one cradle object, e.g. `constructor({ em }: { em: EntityManager })`).
+- Composition root: `packages/app/src/server/container.ts` (`import "server-only"`). Register everything there and extend the `Cradle` type.
+- Lifetimes: `orm` is a **singleton** (one connection pool per process, cached on `globalThis` for dev HMR). `em` is **scoped** — a fresh `orm.em.fork()` per request. Application services are `asClass(...).scoped()`.
+- In server components / route handlers / server actions get services from a request scope: `const { solutionService } = (await createRequestScope()).cradle;`. Never use the global `orm.em` directly.
+- Services return plain serializable objects (DTOs) to React components — never pass entities to client components.
+
+## UI and pages
+
+- **Frontend pages** (public, vendor-facing) live under `src/app/(site)/` and use plain Tailwind utilities.
+- **Backend pages** (admin / approval panel) live under `src/app/(admin)/admin/` and use shadcn/ui components imported from `@csa/ui/components/<name>`.
+- The two route groups have **separate root layouts** so their styles never mix (navigating between them is a full page load — expected).
+- Add shadcn components from inside `packages/ui`: `cd packages/ui && npx shadcn@latest add <component>`. Check the result: imports of the helper must be `@csa/ui/lib/utils` (the CLI once mis-resolved this to the unrelated npm package `cn`).
+- With `cacheComponents`, data read from the database is request-time data: call `await connection()` in the data-reading component and wrap it in `<Suspense>`.
+
+## Example and seed data
+
+Use **only fictional** company, vendor and project names (and `.example` domains) in seeds, tests, docs and examples — e.g. "Bluefjord Logistics", "Nimbus Forge Ltd.", "Atlas Ledger". Never use real customer, vendor or project names or real personal data.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js app (`@csa/app`) |
+| `npm run lint` / `npm run typecheck` | All workspaces |
+| `npm run db:up` / `db:down` | Start / stop local PostgreSQL (Docker) |
+| `npm run db:migration:create` | Generate a migration from entity changes |
+| `npm run db:migrate` | Apply pending migrations |
+| `npm run db:seed` | Run `DatabaseSeeder` |
 
 ## AI workflow (mandatory)
 
@@ -78,4 +143,4 @@ One file per task, updated incrementally.
 - [ ] Run journal exists and is updated with an entry for this commit (header status correct).
 - [ ] Spec moved to `implemented/` if the work completed it.
 - [ ] Lessons recorded if anything non-obvious was learned.
-- [ ] `npm run lint` (and `npm run build` when relevant) pass, and the changed behaviour was actually exercised.
+- [ ] `npm run lint` and `npm run typecheck` (and `npm run build` when relevant) pass, and the changed behaviour was actually exercised (for DB changes: migration applied to a local database).

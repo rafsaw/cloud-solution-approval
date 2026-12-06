@@ -1,0 +1,31 @@
+{
+  "name": "@csa/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "migrate": "mikro-orm migration:up",
+    "migration:create": "mikro-orm migration:create",
+    "migration:check": "mikro-orm migration:check",
+    "seed": "mikro-orm seeder:run",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@csa/core": "*",
+    "@mikro-orm/core": "^7.2.13",
+    "@mikro-orm/migrations": "^7.2.13",
+    "@mikro-orm/postgresql": "^7.2.13",
+    "@mikro-orm/seeder": "^7.2.13"
+  },
+  "devDependencies": {
+    "@mikro-orm/cli": "^7.2.13",
+    "tsx": "^4.23.15"
+  },
+  "mikro-orm": {
+    "tsLoader": "tsx"
+  }
+}

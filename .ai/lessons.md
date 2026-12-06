@@ -40,3 +40,7 @@ Concrete guidance.
 ## Lessons
 
 <!-- Append new lessons below this line. -->
+- [2026-12-06] tooling — shadcn CLI in `packages/ui` rewrote the `cn` import to the unrelated npm package `cn` and installed it; always check imports and `package.json` after `shadcn add` → [details](lessons/2026-12-06-shadcn-monorepo-utils-alias.md)
+- [2026-12-06] pitfall — with the Next.js app in `packages/app`, `next dev` writes its managed agent-rules block to `packages/app/AGENTS.md` (not the root one); commit it, the root `AGENTS.md` only points to it.
+- [2026-12-06] tooling — `LayoutProps`/`PageProps` globals exist only after route types are generated: type-check the app with `next typegen && tsc --noEmit` (the `typecheck` script does this).
+- [2026-12-06] tooling — extra args to root `db:*` scripts are swallowed by the nested `npm run -w` call; pass flags directly, e.g. `npm run migration:create -w @csa/db -- --blank`.
