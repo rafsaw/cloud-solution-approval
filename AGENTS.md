@@ -2,6 +2,14 @@
 
 Cloud Solution Approval is a standalone framework for reviewing and approving cloud solutions proposed by vendors (see `README.md`). These rules are binding for every coding agent and contributor.
 
+## Provisional until product discovery
+
+The detailed product scope (features, roles, workflow, tenancy) will be defined in a separate discovery step (see "Product scope" in `README.md`). Until then the following are **provisional** — a technical vertical slice, not product decisions. Do not build new features on the assumption that they are final, and do not treat them as requirements:
+
+- **The current domain model** (`Vendor` 1—n `Solution` 1—n `SolutionElement`). It does not yet model clients (business units) or projects.
+- **The `ApprovalStatus` values** (`pending` / `approved` / `rejected`) and the fact that a status sits on both the solution and each element. The workflow shape is not decided.
+- **The route-group descriptions** below: `(site)` as "public, vendor-facing" and `(admin)` as "admin / approval panel". The split into two route groups with separate layouts and styling is a technical rule; which users use which pages, and what is reachable without signing in, is not decided.
+
 ## Next.js version notice
 
 The Next.js app lives in `packages/app`. Its `next dev` maintains a managed block in **`packages/app/AGENTS.md`** ("This is NOT the Next.js you know") — read it. This Next.js version has breaking changes compared to your training data: **read the relevant guide in `node_modules/next/dist/docs/` (hoisted to the repo root) before writing any Next.js code**, and heed deprecation notices. Commit changes `next dev` makes to `packages/app/AGENTS.md`.
