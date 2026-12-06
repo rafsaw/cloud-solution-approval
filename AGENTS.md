@@ -257,7 +257,7 @@ Source: spec `.ai/specs/implemented/2026-12-06-ci-and-testing.md`; principles fr
 
 ### CI
 
-`.github/workflows/ci.yml` runs on every pull request (and on pushes to `main`) with Node.js 22. Jobs: `Lint and typecheck`, `Unit tests (100% coverage)`, `Build`, `Integration tests`. Every run, passed or failed, uploads the artifacts `coverage` (HTML report) and `integration-screenshots` (visual evidence of each visited page), kept 7 days. A pull request is merged only when all of them pass.
+`.github/workflows/ci.yml` runs on every pull request (and on pushes to `main`) with Node.js 22. Jobs: `Lint and typecheck`, `Unit tests (100% coverage)`, `Build`, `Integration tests`. Every run, passed or failed, uploads the artifacts `coverage` (HTML report) and `integration-screenshots` (visual evidence of each visited page), kept 7 days. Branch protection on `main` enforces this (set 2026-12-06, also for admins): changes land only through a pull request, all four jobs are required checks from GitHub Actions, and the branch must be up to date with `main`; no force pushes or deletion. The required checks match the job `name:` values — renaming a job in `ci.yml` means updating branch protection in the same change, or every PR stays blocked waiting for a check that never reports.
 
 ## Example and seed data
 

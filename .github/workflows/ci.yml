@@ -1,5 +1,5 @@
 # Checks for every pull request (spec .ai/specs/implemented/2026-12-06-ci-and-testing.md). Each job is a separate status
-# check; making them required is a branch-protection setting on GitHub.
+# check, required by branch protection on main — keep the job names in sync with it (AGENTS.md "CI").
 name: CI
 
 on:
