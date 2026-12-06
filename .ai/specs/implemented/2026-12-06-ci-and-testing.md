@@ -1,7 +1,7 @@
 # CI pipeline and testing frameworks
 
 Date: 2026-12-06
-Status: confirmed by the user on 2026-12-06 (dependencies, plan, coverage scope "all of src except migrations"); P19 confirmed with it
+Status: implemented (2026-12-06, PR #3) — confirmed by the user on 2026-12-06 (dependencies, plan, coverage scope "all of src except migrations"); P19 confirmed with it
 Related: `.ai/specs/implemented/2026-12-06-engineering-standards.md` (sections 7.1, 7.2 — "CI task")
 
 ## 1. Goal
@@ -89,3 +89,15 @@ is a repository setting, done by the owner on GitHub — not part of this change
 ## 6. Out of scope
 
 Branch protection, dependency/secret scanning, Node 24/26 upgrade, deployment, Prettier/git hooks.
+
+## 7. Implementation notes (2026-12-06)
+
+| Item | What was done |
+| --- | --- |
+| Test helpers | Root `test/`: `server-only` stub, Testing Library cleanup, fixtures, `renderServerComponent` (`react-dom/static` `prerender`). A root `tsconfig.json` covers `test/` and `vitest.config.mts`; `npm run lint` lints them too |
+| `@/` alias | One `resolve.alias` entry in `vitest.config.mts`; no `vite-tsconfig-paths` |
+| MikroORM CLI | The CLI loads every file in `seeders/` and `migrations/`, including colocated tests; `glob: "!(*.d\|*.test).{js,ts}"` (migrations: `…{js,ts,cjs}`) in `mikro-orm.config.ts` |
+| Unit tests without a database | `initOrm()` connects lazily: entities are created in memory, `onCreate` hooks run via `computeChangeSets()`, the `em` query method is spied on |
+| Integration harness | `global-setup.ts` is the only test file allowed to read `process.env` (lint exception, `AGENTS.md`); empty `<table hidden>` placeholders from React streaming → selectors scoped to `main` |
+| CI | Chrome sandbox kept on Ubuntu 24.04 by lifting `kernel.apparmor_restrict_unprivileged_userns`; coverage report uploaded as an artifact |
+| `npm audit` | 7 moderate findings in testcontainers' transitive `glob`/`minimatch` (dev only). The suggested fix downgrades testcontainers to 10.x, so it was not applied |

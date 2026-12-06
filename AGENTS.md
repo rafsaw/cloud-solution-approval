@@ -230,7 +230,7 @@ Source: spec `.ai/specs/implemented/2026-12-06-engineering-standards.md` (sectio
 
 ## Testing
 
-Source: spec `.ai/specs/2026-12-06-ci-and-testing.md`; principles from `.ai/specs/implemented/2026-12-06-engineering-standards.md` section 7.1 (P19). These rules are binding.
+Source: spec `.ai/specs/implemented/2026-12-06-ci-and-testing.md`; principles from `.ai/specs/implemented/2026-12-06-engineering-standards.md` section 7.1 (P19). These rules are binding.
 
 ### Coverage rule
 

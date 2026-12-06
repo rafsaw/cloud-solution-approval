@@ -6,8 +6,8 @@ Goals:
 - Integration tests: ephemeral PostgreSQL via Testcontainers, production build, browser driven by agent-browser.
 - `AGENTS.md` makes 100 % unit coverage binding for every new feature; P19 testing principles become binding.
 
-Spec: [.ai/specs/2026-12-06-ci-and-testing.md](../specs/2026-12-06-ci-and-testing.md)
-Status: in-progress
+Spec: [.ai/specs/implemented/2026-12-06-ci-and-testing.md](../specs/implemented/2026-12-06-ci-and-testing.md)
+Status: done
 
 ---
 
@@ -33,3 +33,8 @@ Status: in-progress
 - Covers: `.github/workflows/ci.yml` (pull requests, pushes to `main`, manual; Node 22; jobs Lint and typecheck / Unit tests (100% coverage) / Build / Integration tests; Next.js build cache; coverage report artifact); `AGENTS.md` (stack rows, new "Testing" section with the 100 % coverage rule and P19 principles, layout, commands, checklist, MikroORM glob note, `process.env` exception); README; engineering-standards spec: P19 confirmed, Node 22 in CI.
 - Decisions/pitfalls: the integration job builds itself (Turbopack `.next/node_modules` symlinks do not survive artifacts); on Ubuntu 24.04 the AppArmor userns restriction is lifted so Chrome keeps its sandbox. Action versions checked on GitHub (checkout/setup-node v7, cache v6, upload-artifact v7). Not yet run on GitHub.
 - Remaining: run CI on the PR and fix what fails; then mark the spec implemented.
+
+### 2026-12-06 — CI verified, spec implemented
+- Covers: implementation notes in the spec (section 7), spec moved to `implemented/`, journal status `done`.
+- Verified: on PR #3 all four jobs passed on GitHub (Build 47 s, Lint and typecheck 1 min 6 s, Unit tests 40 s: 26 files at 100 %, Integration tests 1 min 30 s: 2 files / 9 tests, Chrome sandbox on after the AppArmor sysctl).
+- Remaining: owner marks the four checks as required in branch protection (a GitHub setting).
