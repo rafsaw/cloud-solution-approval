@@ -23,3 +23,8 @@ Status: in-progress
 - Bug fixed: the MikroORM CLI loaded `seeders/DatabaseSeeder.test.ts` as a seeder — `glob` in `mikro-orm.config.ts` now skips `*.test` (verified with `db:seed` and `migration:list`).
 - Decisions/pitfalls: async Server Components rendered with `react-dom/static` `prerender`; DB replaced by a lazily connecting ORM + spied `em`; lessons recorded. `npm audit` reports 7 moderate issues in testcontainers' transitive `glob`/`minimatch` (dev only; the suggested fix downgrades testcontainers to 10.x).
 - Remaining: integration harness and tests, CI workflow, `AGENTS.md`.
+
+### 2026-12-06 — Integration tests: Testcontainers + production build + agent-browser
+- Covers: `packages/app/tests/integration/` — global setup (postgres:17-alpine via `@testcontainers/postgresql`, `db:migrate` + `db:seed` through the MikroORM CLI, `next start` on a free port, teardown), `Browser` wrapper over the agent-browser CLI (own `--session` per instance), tests for the public page, navigation to/from the admin panel, security headers, 404, `SolutionService` ordering on PostgreSQL, seeder idempotency, unique and cascade constraints. 9 tests, ~5 s locally after the build.
+- Decisions/pitfalls: React streaming adds empty `<table hidden>` under `<body>` → selectors scoped to `main` (lesson recorded). `global-setup.ts` is the one test file allowed to read `process.env` (lint exception). Requires an existing `npm run build`; fails with a clear message otherwise.
+- Remaining: CI workflow, `AGENTS.md` / README, verify CI on the PR.
