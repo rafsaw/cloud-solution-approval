@@ -43,3 +43,8 @@ Status: done
 - Covers: `Browser.screenshot(name)` (full-page PNG via `agent-browser screenshot --full`, fails on a missing/empty file); screenshots `01-public-site`, `02-admin-panel`, `03-public-site-after-navigating-back`; global setup empties `test-results/screenshots/` per run; `.gitignore`; CI step "Upload page screenshots" (`integration-screenshots`, on every non-cancelled run, error if no files); `AGENTS.md` and spec notes. User request before merging PR #3.
 - Decisions/pitfalls: the first screenshot waits for the streamed text so it never captures the Suspense fallback. Verified locally: 9 tests pass, 3 PNGs (1280×577, 1280×1288, 1280×577) checked visually.
 - Remaining: CI on PR #3 must pass with the new artifact.
+
+### 2026-12-06 — Branch protection on main
+- Covers: on the user's request, branch protection on `main` via the GitHub API (repository setting, not code): PR required with 0 approvals, the four CI jobs as required checks pinned to GitHub Actions, `strict`, enforced for admins, no force pushes or deletion. Documented in `AGENTS.md` ("CI"), the `ci.yml` header and the spec notes; lesson about job names = required check names.
+- Decisions/pitfalls: 0 approvals because the owner works alone (a PR author cannot approve their own PR); `enforce_admins` on, so the owner also merges only green PRs — it can be switched off in Settings → Branches in an emergency.
+- Remaining: PR #3 was merged before this entry; this lands through its own PR (the first one under the new protection), which must pass all four checks.
