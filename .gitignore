@@ -43,3 +43,8 @@ next-env.d.ts
 
 # integration test output (screenshots; uploaded as a CI artifact)
 /test-results
+
+# agent pipeline QA state (generated per run; .ai/scripts/ launchers stay committed)
+/.ai/qa/artifacts_*/
+/.ai/qa/test-env.json
+/.ai/qa/test-env.env

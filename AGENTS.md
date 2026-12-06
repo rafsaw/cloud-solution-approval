@@ -322,6 +322,7 @@ One file per task, updated incrementally.
 - Keep a **fixed header** at the top of the file: the task goals, a link to the specification (if one exists), and a line `Status: in-progress` or `Status: done`. Update the goals and status in this header. Set `done` only when the task is complete.
 - For **every commit**, append a 2–5-line entry at the end of the same file: the date, what this commit covers, decisions or pitfalls encountered, and what remains to be done. Do not change earlier entries. Prepare the entry **before** committing and include it in the **same commit** as the changes it describes. Do not postpone logging until the end of the session.
 - Use `.ai/runs/TEMPLATE.md.example` as the starting point.
+- **Agent pipeline runs** (`om-*` skills, configured in `.ai/agentic.config.json` with `paths.runs: .ai/runs`): the execution plan `om-auto-create-pr` writes (`.ai/runs/YYYY-MM-DD-slug.md`) or the run folder of `om-auto-create-pr-loop` (`.ai/runs/YYYY-MM-DD-slug/PLAN.md`) **is** the task journal — do not create a second file for the same task. It still carries the header above (goals, spec link, `Status:`) and a log entry per commit.
 
 ### Lessons (`.ai/lessons.md` + `.ai/lessons/`)
 
