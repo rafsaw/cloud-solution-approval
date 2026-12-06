@@ -1,0 +1,17 @@
+# <Task title>
+
+Goals:
+- <goal 1>
+- <goal 2>
+
+Spec: [.ai/specs/YYYY-MM-DD-slug.md](../specs/YYYY-MM-DD-slug.md) <!-- or "none" -->
+Status: in-progress
+
+---
+
+## Log
+
+### YYYY-MM-DD — <short commit description>
+- Covers: <what this commit contains>
+- Decisions/pitfalls: <what was decided or went wrong>
+- Remaining: <what is left to do>
