@@ -31,6 +31,8 @@ The current data model (see Architecture) is a technical vertical slice and does
 - [Tailwind CSS](https://tailwindcss.com/) for the frontend (public) pages
 - [shadcn/ui](https://ui.shadcn.com/) for the backend (admin) pages
 - npm workspaces monorepo
+- [Zod](https://zod.dev/) for validation, [pino](https://getpino.io/) for structured logging
+- ESLint with type-aware [typescript-eslint](https://typescript-eslint.io/) rules and [eslint-plugin-boundaries](https://www.jsboundaries.dev/) for package and layer boundaries
 
 ## Architecture
 
@@ -61,7 +63,7 @@ flowchart LR
 
 **Database changes.** Entities are defined with MikroORM `defineEntity`; every schema change goes through a generated, reviewed migration in `packages/db/src/migrations`.
 
-Coding conventions and the mandatory AI workflow are described in [`AGENTS.md`](AGENTS.md).
+Architecture rules, design patterns, coding standards and the mandatory AI workflow are described in [`AGENTS.md`](AGENTS.md).
 
 ## Getting Started
 
@@ -69,7 +71,7 @@ Requirements: Node.js 22+, Docker.
 
 ```bash
 npm install
-cp .env.example .env     # database connection & pool settings
+cp .env.example .env     # database connection, pool and log settings
 npm run db:up            # start PostgreSQL in Docker
 npm run db:migrate       # apply migrations
 npm run db:seed          # load fictional example data

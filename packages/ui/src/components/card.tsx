@@ -1,4 +1,4 @@
-import * as React from "react"
+import type * as React from "react"
 import { cn } from "@csa/ui/lib/utils"
 
 function Card({ className, ...props }: React.ComponentProps<"div">) {

@@ -5,7 +5,7 @@ Goals:
 - Capture the result as a spec: tech stack, engineering standards, coding standards, design patterns.
 - Leave decisions that belong to the user as explicit proposals to confirm; leave product design to discovery and testing / CI to the CI setup task.
 
-Spec: [.ai/specs/2026-12-06-engineering-standards.md](../specs/2026-12-06-engineering-standards.md)
+Spec: [.ai/specs/implemented/2026-12-06-engineering-standards.md](../specs/implemented/2026-12-06-engineering-standards.md)
 Status: done
 
 ---

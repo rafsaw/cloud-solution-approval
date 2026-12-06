@@ -1,7 +1,7 @@
 # Engineering standards: tech stack, coding standards and design patterns
 
 Date: 2026-12-06
-Status: partly confirmed on 2026-12-06 — see section 11 for what is confirmed, deferred or not adopted. Nothing is implemented yet
+Status: partly confirmed on 2026-12-06 — see section 11 for what is confirmed, deferred or not adopted. Confirmed items implemented on 2026-12-06 (section 13); deferred and "not now" items stay recorded here
 
 ## 1. Goal and scope
 
@@ -400,12 +400,12 @@ Decided in discovery or in the feature's own spec. This spec takes no position.
 
 ## 10. Status of work
 
-No order of work is adopted (P20 is not adopted for now), and **nothing is implemented yet**. Confirmation means the
-item is the agreed standard; implementing it still needs a task the user starts.
+No order of work is adopted (P20 is not adopted for now). The confirmed items were implemented on 2026-12-06
+(run journal `.ai/runs/2026-12-06-engineering-standards-implementation.md`, notes in section 13).
 
 | Group | Items | State |
 | --- | --- | --- |
-| Confirmed, not yet implemented | P2 TypeScript `<6.1`; P3 Zod 4; P4 forms pattern; P5 `defineAction` + `ActionResult`; P8 validated environment modules; P9 pino; P10 type-aware lint rules + package boundaries; P14 architecture and design patterns; P15 coding standards | Ready to be implemented when the user asks. Each task writes its items into `AGENTS.md` |
+| Confirmed and implemented (2026-12-06) | P2 TypeScript `<6.1`; P3 Zod 4; P4 forms pattern; P5 `defineAction` + `ActionResult`; P8 validated environment modules; P9 pino; P10 type-aware lint rules + package boundaries; P14 architecture and design patterns; P15 coding standards | Written into `AGENTS.md` and the code (section 13) |
 | Decided differently | P1 Node.js | Stay on 22 for now; version decided with the CI setup task |
 | Waits for discovery and the auth spec | P6 Better Auth; P7 its storage | No work now |
 | Goes to the CI setup task | P19 testing principles; Node.js version (P1); everything in 7.2 | No work now |
@@ -453,3 +453,18 @@ An item is adopted only if the "Decision" column says **confirmed**. The column 
 - Confirmed items are written into `AGENTS.md` by the task that introduces them.
 - This spec moves to `implemented/` when all confirmed items are reflected in `AGENTS.md` and the code.
 
+## 13. Implementation notes (2026-12-06)
+
+The confirmed items are in `AGENTS.md` ("Tech stack", "Architecture and design patterns", "Coding standards") and in
+the code. Where the implementation differs from or refines the text above:
+
+| Item | What was done |
+| --- | --- |
+| P8, 6.6 | Database settings are validated in `packages/db/src/env.ts` (read by `config.ts`), app settings in `packages/app/src/server/env.ts` (`LOG_LEVEL`). `instrumentation.ts` imports the app env in `register()`, so an invalid value stops the server at start. `process.env` elsewhere is a lint error |
+| P5 | `ActionResult` lives in `@csa/core`, so client components can type `useActionState` without importing server code. The wrapper's signature is `(previousState, FormData \| object)`. The "rejects a missing actor" step waits for the auth spec (P6), as section 10 says |
+| P5, 5.5 | `DomainError` now has a stable `code`; subclasses `ValidationError`, `NotFoundError`, `ForbiddenError`, `ConflictError` |
+| P10 | One root `eslint.config.mjs` for all packages (the separate `packages/app` config was removed): boundaries need repo-root-relative patterns. Client components importing `@csa/db`, `server/` or `server-only` are caught by a small local rule (`csa/no-server-imports-in-client`) |
+| P4 | No form exists yet; the shadcn `field` component is added with the first form |
+| 4.2, 5.8 | `server/cache-tags.ts` is created with the first cache tag (no tags exist yet) |
+| 6.6 | Security headers: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`; `poweredByHeader: false`. HSTS is left to the deployment decision (P18) |
+| 5.1 | `SolutionService.listSolutions()` (provisional vertical slice) is not paginated yet; to be addressed when the real model replaces it |
