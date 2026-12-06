@@ -408,7 +408,7 @@ No order of work is adopted (P20 is not adopted for now). The confirmed items we
 | Confirmed and implemented (2026-12-06) | P2 TypeScript `<6.1`; P3 Zod 4; P4 forms pattern; P5 `defineAction` + `ActionResult`; P8 validated environment modules; P9 pino; P10 type-aware lint rules + package boundaries; P14 architecture and design patterns; P15 coding standards | Written into `AGENTS.md` and the code (section 13) |
 | Decided differently | P1 Node.js | Stay on 22 for now; version decided with the CI setup task |
 | Waits for discovery and the auth spec | P6 Better Auth; P7 its storage | No work now |
-| Goes to the CI setup task | P19 testing principles; Node.js version (P1); everything in 7.2 | No work now |
+| Done in the CI setup task (2026-12-06) | P19 testing principles (confirmed); Node.js 22 in CI (P1); everything in 7.2 | Spec `2026-12-06-ci-and-testing`, `AGENTS.md` "Testing" |
 | Not adopted for now | P11 Prettier; P12 lefthook; P13 Renovate; P16 WCAG target; P17 English-only UI; P18 Docker standalone deployment; P20 order of work | No work now; may be raised again later |
 | Open product questions | O1–O5 (section 9) | Discovery |
 
@@ -426,7 +426,7 @@ An item is adopted only if the "Decision" column says **confirmed**. The column 
 
 | # | Proposal | Alternative | Decision (2026-12-06) |
 | --- | --- | --- | --- |
-| P1 | Node.js 26 LTS, pinned | Stay on 22 (end of life 2027-04-30) or use 24 | **changed:** stay on Node.js 22 for now; decided with the CI setup task |
+| P1 | Node.js 26 LTS, pinned | Stay on 22 (end of life 2027-04-30) or use 24 | **changed:** stay on Node.js 22 for now; decided with the CI setup task — CI uses Node.js 22 (2026-12-06) |
 | P2 | Constrain TypeScript to `<6.1` | Leave unconstrained | **confirmed** |
 | P3 | Zod 4 for validation | Valibot | **confirmed** |
 | P4 | Forms with `useActionState` + Zod + shadcn `Field` | react-hook-form everywhere | **confirmed** |
@@ -444,7 +444,7 @@ An item is adopted only if the "Decision" column says **confirmed**. The column 
 | P16 | Formal accessibility target WCAG 2.2 AA | No formal target | not now |
 | P17 | English-only UI, no i18n library | Add i18n from the start | not now |
 | P18 | Deployment as a Docker image with standalone output; migrations as a separate step | A managed platform | not now |
-| P19 | General testing principles (7.1) | Leave entirely to the CI setup task | deferred to the CI setup task |
+| P19 | General testing principles (7.1) | Leave entirely to the CI setup task | deferred to the CI setup task; **confirmed** in the CI setup task (2026-12-06, spec `2026-12-06-ci-and-testing`) |
 | P20 | Order of work (section 10) | Different order | not now |
 
 ## 12. Acceptance

@@ -9,8 +9,11 @@
     "dev": "npm run dev -w @csa/app",
     "build": "npm run build -w @csa/app",
     "start": "npm run start -w @csa/app",
-    "lint": "npm run lint --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint test vitest.config.mts && npm run lint --workspaces --if-present",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
+    "test": "vitest run --project unit --project unit-dom",
+    "test:coverage": "vitest run --project unit --project unit-dom --coverage",
+    "test:integration": "vitest run --project integration",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
     "db:migrate": "npm run migrate -w @csa/db",
@@ -18,11 +21,19 @@
     "db:seed": "npm run seed -w @csa/db"
   },
   "devDependencies": {
+    "@testcontainers/postgresql": "^12.2.2",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "agent-browser": "^0.45.0",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.5.0",
     "eslint-plugin-boundaries": "^7.4.5",
+    "jsdom": "^31.0.1",
+    "testcontainers": "^12.2.2",
     "typescript": ">=5.9.3 <6.1.0",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }

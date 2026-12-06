@@ -105,6 +105,8 @@ export default defineConfig([
     files: [
       "packages/app/src/server/env.ts",
       "packages/db/src/env.ts",
+      // The integration harness passes the container's DATABASE_URL to the CLI and `next start`.
+      "packages/app/tests/integration/global-setup.ts",
     ],
     rules: { "no-restricted-properties": "off" },
   },

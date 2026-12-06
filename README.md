@@ -33,6 +33,8 @@ The current data model (see Architecture) is a technical vertical slice and does
 - npm workspaces monorepo
 - [Zod](https://zod.dev/) for validation, [pino](https://getpino.io/) for structured logging
 - ESLint with type-aware [typescript-eslint](https://typescript-eslint.io/) rules and [eslint-plugin-boundaries](https://www.jsboundaries.dev/) for package and layer boundaries
+- [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/) unit tests with a 100% coverage gate; integration tests on an ephemeral PostgreSQL ([Testcontainers](https://testcontainers.com/)) driven by [agent-browser](https://agent-browser.dev/)
+- GitHub Actions CI (Node.js 22) on every pull request: lint + typecheck, unit tests, build, integration tests
 
 ## Architecture
 
@@ -86,6 +88,8 @@ Open [http://localhost:3000](http://localhost:3000) (public page) and [http://lo
 | --- | --- |
 | `npm run dev` / `build` / `start` | Run / build / serve the Next.js app |
 | `npm run lint` / `typecheck` | Lint / type-check all packages |
+| `npm test` / `npm run test:coverage` | Unit tests / unit tests with the 100% coverage gate |
+| `npm run test:integration` | Integration tests (needs Docker, `npm run build` and once `npx agent-browser install`) |
 | `npm run db:up` / `db:down` | Start / stop local PostgreSQL |
 | `npm run db:migration:create` | Generate a migration from entity changes |
 | `npm run db:migrate` | Apply pending migrations |
