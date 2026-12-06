@@ -29,8 +29,11 @@ The Next.js app lives in `packages/app`. Its `next dev` maintains a managed bloc
 | Forms | React `useActionState` + Zod (server-side validation) + shadcn `Field` on admin pages (add it with the shadcn CLI with the first form); no form library by default |
 | Logging | **pino** (structured JSON) |
 | Lint | **ESLint** + `eslint-config-next` + type-aware **typescript-eslint** rules + **eslint-plugin-boundaries** |
+| Unit tests | **Vitest** + `@vitest/coverage-v8` (100 % gate), **Testing Library** + **jsdom** for components |
+| Integration tests | **Vitest** + **Testcontainers** (`@testcontainers/postgresql`) + **agent-browser** against the production build |
+| CI | **GitHub Actions**, **Node.js 22** (`.github/workflows/ci.yml`) |
 
-Do not add another ORM/query builder, DI library, CSS framework or component library without agreeing it first (and updating this file). Any new runtime dependency is agreed first and named in the spec that needs it, together with what was considered instead. A form may use react-hook-form only when it has dynamic field arrays or heavy client-side interaction, and only after agreeing it for that form.
+Do not add another ORM/query builder, DI library, CSS framework, component library or test framework without agreeing it first (and updating this file). Any new runtime dependency is agreed first and named in the spec that needs it, together with what was considered instead. A form may use react-hook-form only when it has dynamic field arrays or heavy client-side interaction, and only after agreeing it for that form.
 
 **TypeScript version:** keep `typescript` at `>=5.9.3 <6.1.0`. typescript-eslint and `eslint-config-next` support only `<6.1.0`; TypeScript 7 is `latest` on npm, so never run a bare `npm i typescript@latest`.
 
@@ -47,6 +50,9 @@ packages/
 ├── core/  @csa/core  reusable, framework-agnostic: domain types/enums, errors, DI helpers
 ├── db/    @csa/db    data management: MikroORM config, entities, migrations, seeders
 └── ui/    @csa/ui    reusable UI: shadcn/ui components, cn(), shadcn theme (globals.css)
+test/                 shared test helpers (server-only stub, DOM setup, fixtures, Server Component renderer)
+vitest.config.mts     test projects: unit, unit-dom, integration; coverage gate
+.github/workflows/    CI
 ```
 
 ### Package rules
@@ -58,14 +64,14 @@ packages/
 - **`app`** wires things together: DI registrations, application services, pages, route handlers, server actions.
 - Packages are consumed **as TypeScript source** (no build step): each package's `exports` points at `src/`. Turbopack transpiles workspace packages automatically.
 - Internal dependencies are declared as `"@csa/<name>": "*"`. Add dependencies to the package that uses them: `npm install <pkg> -w @csa/<name>`. Shared dev tooling (TypeScript, ESLint) lives in the root `package.json`.
-- Shared compiler settings: `tsconfig.base.json`; each package extends it. One ESLint config for all packages: the root `eslint.config.mjs` (Next.js rules, type-aware rules, package and layer boundaries). Do not add per-package ESLint configs.
+- Shared compiler settings: `tsconfig.base.json`; each package extends it (the root `tsconfig.json` covers only `vitest.config.mts` and `test/`). One ESLint config for all packages: the root `eslint.config.mjs` (Next.js rules, type-aware rules, package and layer boundaries). Do not add per-package ESLint configs.
 
 ## Data layer (MikroORM)
 
 - Define entities with **`defineEntity` + `setClass`** (no decorators, no `reflect-metadata`), one entity per file in `packages/db/src/entities/`, and add it to the explicit `entities` array in `entities/index.ts` (no folder globbing — it must work inside the Next.js bundle).
 - Primary keys are UUIDs generated in the app (`p.uuid().primary().onCreate(() => randomUUID())`). Index foreign keys (`.index()`). Enums use native PostgreSQL enums (`.nativeEnumName(...)`) with values from `@csa/core`.
 - **Schema changes only via migrations:** change the entity → `npm run db:migration:create` → review the generated file in `packages/db/src/migrations/` → `npm run db:migrate`. Never use `schema:update` against shared databases, never edit an applied migration.
-- Seeders live in `packages/db/src/seeders/` (`DatabaseSeeder` is the default) and must be idempotent.
+- Seeders live in `packages/db/src/seeders/` (`DatabaseSeeder` is the default) and must be idempotent. The CLI loads every file in the migrations and seeders folders except `*.d.ts` and `*.test.ts` (`glob` in `mikro-orm.config.ts`) — keep that exclusion, colocated tests live there.
 - Connection settings come from env (`DATABASE_URL`, `DB_POOL_MIN`, `DB_POOL_MAX`, `DB_DEBUG`) via the single root `.env` (template: `.env.example`), loaded by both `packages/app/next.config.ts` and the MikroORM CLI config, and validated by `packages/db/src/env.ts`. Never commit `.env`.
 - Migrator/SeedManager are registered only in the CLI config (`packages/db/src/mikro-orm.config.ts`); the app runtime uses `initOrm()`.
 - `@mikro-orm/*` packages are listed in `serverExternalPackages` in `next.config.ts` — keep that list in sync when adding MikroORM packages.
@@ -212,7 +218,7 @@ Source: spec `.ai/specs/implemented/2026-12-06-engineering-standards.md` (sectio
 ### Security
 
 - Authorization and scope checks in services; validation at every boundary.
-- Secrets and settings come only from environment variables, validated at start and read only in `packages/app/src/server/env.ts` and `packages/db/src/env.ts` *(lint: `process.env` is forbidden elsewhere)*. Exceptions: `next.config.ts` (loads `.env`) and `process.env.NEXT_RUNTIME` in `instrumentation.ts`.
+- Secrets and settings come only from environment variables, validated at start and read only in `packages/app/src/server/env.ts` and `packages/db/src/env.ts` *(lint: `process.env` is forbidden elsewhere)*. Exceptions: `next.config.ts` (loads `.env`), `process.env.NEXT_RUNTIME` in `instrumentation.ts`, and the integration test harness (`packages/app/tests/integration/global-setup.ts`). Unit tests set variables with `vi.stubEnv`.
 - Never log secrets, session tokens or full request bodies.
 - Baseline security headers are set in `next.config.ts` `headers()`. A strict Content-Security-Policy is a separate, later decision.
 
@@ -221,6 +227,37 @@ Source: spec `.ai/specs/implemented/2026-12-06-engineering-standards.md` (sectio
 - Services log through `logger` from the cradle (a child logger with `requestId`). No `console.*` *(lint)*.
 - Expected `DomainError`s are not logged at `error` level.
 - Unhandled server errors are logged once, with their `digest`, by `onRequestError` in `instrumentation.ts`; `error.tsx` files do not log.
+
+## Testing
+
+Source: spec `.ai/specs/2026-12-06-ci-and-testing.md`; principles from `.ai/specs/implemented/2026-12-06-engineering-standards.md` section 7.1 (P19). These rules are binding.
+
+### Coverage rule
+
+- **Every new feature and every change ships with unit tests that keep coverage at 100 %** — statements, branches, functions and lines — for `packages/*/src/**`. `npm run test:coverage` fails below 100 %, and so does the CI `unit` job.
+- Write the tests together with the code, in the same commit. Untested code is not done.
+- Do not lower the thresholds, add coverage exclusions or use `/* v8 ignore */` comments to reach 100 %. The only exclusion is generated migrations (run by the integration setup). Another exclusion needs agreement and a comment with the reason in `vitest.config.mts`.
+- If code cannot be covered without contortions, change the design (inject the dependency, split the function) instead of skipping it.
+
+### Kinds of tests
+
+| Kind | Where | Runs with |
+| --- | --- | --- |
+| Unit (`*.test.ts`, node) | Next to the source file in `packages/*/src/` | `npm test`, `npm run test:coverage` |
+| Unit, components (`*.test.tsx`, jsdom) | Next to the component | same |
+| Integration | `packages/app/tests/integration/*.test.ts` | `npm run test:integration` |
+
+- **Unit tests** need no database, network or browser. Replace only true externals: the database (an ORM from `initOrm()` connects lazily, so entities can be created and `onCreate` hooks run with `em.getUnitOfWork().computeChangeSets()`; spy on the `em` query method), the DI container for pages and actions (`vi.mock("@/server/container")`), `next/server` `connection()`, `next/font`. Never mock the module under test.
+- Client and synchronous components: Testing Library (`render`, `screen`, queries by role and text). **Async Server Components**: `renderServerComponent()` from `test/render-server-component.ts` (Testing Library cannot render them). Components that render `<html>` (layouts, `global-error.tsx`): `renderToStaticMarkup`.
+- **Integration tests** run against the production build (`npm run build` first) and an ephemeral PostgreSQL started by Testcontainers (Docker required), migrated and seeded through the MikroORM CLI. Pages are driven with **agent-browser** through `tests/integration/browser.ts`. Before the first local run: `npx agent-browser install`. Every user-visible flow (new page, form, navigation) gets an integration test; database behaviour that a unit test cannot show (queries, ordering, constraints) is tested there too.
+- Pure rules in `@csa/core` (authorization, workflow, schemas) are tested for the allowed and the denied case. Each service use case is tested for success, for an actor who is not allowed, and for its main domain failure.
+- A bug fix starts with a test that reproduces the bug.
+- Tests are deterministic: time and randomness that affect outcomes are injected. Test data is fictional.
+- Test files follow the same lint and type rules as source code.
+
+### CI
+
+`.github/workflows/ci.yml` runs on every pull request (and on pushes to `main`) with Node.js 22. Jobs: `Lint and typecheck`, `Unit tests (100% coverage)`, `Build`, `Integration tests`. A pull request is merged only when all of them pass.
 
 ## Example and seed data
 
@@ -232,6 +269,9 @@ Use **only fictional** company, vendor and project names (and `.example` domains
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js app (`@csa/app`) |
 | `npm run lint` / `npm run typecheck` | All workspaces |
+| `npm test` | Unit tests |
+| `npm run test:coverage` | Unit tests with the 100 % coverage gate (what CI runs) |
+| `npm run test:integration` | Integration tests: Testcontainers PostgreSQL + production build + agent-browser (needs Docker and `npm run build`) |
 | `npm run db:up` / `db:down` | Start / stop local PostgreSQL (Docker) |
 | `npm run db:migration:create` | Generate a migration from entity changes |
 | `npm run db:migrate` | Apply pending migrations |
@@ -262,7 +302,7 @@ All AI-related metadata lives in `.ai/`. Following the rules below is **required
 ### Working principles
 
 - **Plan complex tasks first.** For anything non-trivial (multiple files, new feature, unclear approach) plan before coding (plan mode or a written plan) and get the plan agreed; for larger features capture it as a spec in `.ai/specs/`. If implementation goes sideways, stop and re-plan instead of pushing through.
-- **Verify, don't assume.** Every change needs a feedback loop that proves it works: beyond `lint`/`build`, exercise the changed behaviour (run `npm run dev` and check the page/flow, run tests if present). Report what was verified and how; say plainly if something could not be verified.
+- **Verify, don't assume.** Every change needs a feedback loop that proves it works: beyond `lint`/`build`, exercise the changed behaviour (run `npm run dev` and check the page/flow, run the unit and integration tests). Report what was verified and how; say plainly if something could not be verified.
 - **Prefer the elegant fix.** If a fix turns out hacky, scrap it and re-implement cleanly with what you now know rather than layering patches.
 - **Fix autonomously.** Given a bug report, failing lint/build or error log, investigate and fix it end-to-end without asking for step-by-step guidance; ask only when a decision is genuinely the user's.
 - **Keep context clean.** Delegate broad searches and research to subagents; keep the main session focused on the task.
@@ -295,4 +335,5 @@ One file per task, updated incrementally.
 - [ ] Run journal exists and is updated with an entry for this commit (header status correct).
 - [ ] Spec moved to `implemented/` if the work completed it.
 - [ ] Lessons recorded if anything non-obvious was learned.
-- [ ] `npm run lint` and `npm run typecheck` (and `npm run build` when relevant) pass, and the changed behaviour was actually exercised (for DB changes: migration applied to a local database).
+- [ ] New and changed code has unit tests; `npm run test:coverage` passes at 100 %.
+- [ ] `npm run lint` and `npm run typecheck` (and `npm run build` + `npm run test:integration` when pages, flows or the database changed) pass, and the changed behaviour was actually exercised (for DB changes: migration applied to a local database).
