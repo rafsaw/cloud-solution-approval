@@ -15,14 +15,68 @@ A solution can be at one of three stages: **POC**, **MVP**, or **Production**.
 
 ## Tech Stack
 
-- [Next.js](https://nextjs.org/)
-- TypeScript
+- [Next.js](https://nextjs.org/) (App Router, Turbopack) + React + TypeScript
+- [PostgreSQL](https://www.postgresql.org/) with [MikroORM](https://mikro-orm.io/) — entities, migrations, seeders, connection pooling
+- [Awilix](https://github.com/jeffijoe/awilix) — dependency injection
+- [Tailwind CSS](https://tailwindcss.com/) for the frontend (public) pages
+- [shadcn/ui](https://ui.shadcn.com/) for the backend (admin) pages
+- npm workspaces monorepo
+
+## Architecture
+
+```
+packages/
+├── app/   @csa/app   Next.js application (composition root)
+├── core/  @csa/core  reusable, framework-agnostic code: domain types, errors, DI helpers
+├── db/    @csa/db    MikroORM config, entities, migrations, seeders
+└── ui/    @csa/ui    reusable UI components (shadcn/ui) and theme
+```
+
+```mermaid
+flowchart LR
+  app["@csa/app<br/>Next.js pages, services, DI container"] --> core["@csa/core"]
+  app --> db["@csa/db"]
+  app --> ui["@csa/ui"]
+  db --> core
+  db --> pg[(PostgreSQL)]
+```
+
+**Dependency direction.** `app` depends on `core`, `db` and `ui`; `db` depends on `core`; `core` and `ui` are leaves. Packages are consumed as TypeScript source (no build step) — Turbopack transpiles workspace packages.
+
+**Request flow.** A server component calls `createRequestScope()` (`packages/app/src/server/container.ts`). The Awilix root container holds the MikroORM instance as a singleton (one connection pool per process); each request scope gets its own `EntityManager` fork (`em`) and scoped services such as `SolutionService`, which return plain DTOs to the page.
+
+**Domain model.** `Vendor` 1—n `Solution` 1—n `SolutionElement`. A solution has a stage (POC / MVP / Production) and an approval status; each element (cloud component with version, code repository, environment, team role) has its own approval status. The vocabulary lives in `@csa/core` and is mapped to native PostgreSQL enums in `@csa/db`.
+
+**Frontend vs backend pages.** `src/app/(site)` (public pages, plain Tailwind) and `src/app/(admin)/admin` (admin panel, shadcn/ui from `@csa/ui`) are separate route groups with their own root layouts, so their styles never mix.
+
+**Database changes.** Entities are defined with MikroORM `defineEntity`; every schema change goes through a generated, reviewed migration in `packages/db/src/migrations`.
+
+Coding conventions and the mandatory AI workflow are described in [`AGENTS.md`](AGENTS.md).
 
 ## Getting Started
 
+Requirements: Node.js 22+, Docker.
+
 ```bash
 npm install
+cp .env.example .env     # database connection & pool settings
+npm run db:up            # start PostgreSQL in Docker
+npm run db:migrate       # apply migrations
+npm run db:seed          # load fictional example data
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000) (public page) and [http://localhost:3000/admin](http://localhost:3000/admin) (admin panel).
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Run / build / serve the Next.js app |
+| `npm run lint` / `typecheck` | Lint / type-check all packages |
+| `npm run db:up` / `db:down` | Start / stop local PostgreSQL |
+| `npm run db:migration:create` | Generate a migration from entity changes |
+| `npm run db:migrate` | Apply pending migrations |
+| `npm run db:seed` | Seed fictional example data |
+
+All example data (companies, vendors, projects) is fictional.

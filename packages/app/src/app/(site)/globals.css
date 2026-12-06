@@ -1,0 +1,7 @@
+/* Plain Tailwind for FRONTEND (public) pages. Backend pages use @csa/ui/globals.css (shadcn). */
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
