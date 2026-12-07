@@ -69,7 +69,18 @@ Architecture rules, design patterns, coding standards and the mandatory AI workf
 
 ## Getting Started
 
-Requirements: Node.js 22+, Docker.
+Requirements: Node.js 22.18+, Docker (with Compose v2).
+
+```bash
+npm run setup
+npm run dev
+```
+
+`npm run setup` checks the prerequisites, then installs dependencies, creates `.env` from `.env.example`, starts PostgreSQL in Docker, applies migrations and loads fictional example data. It is safe to run again at any time: each step is skipped when it is already done (an existing `.env` is never overwritten), and after a failure it prints a hint, so you fix the cause and re-run it. The seed check looks at the default Compose database (`cloud_solution_approval`); if your `.env` points at a different database, run `npm run db:seed` yourself.
+
+### Manual setup (alternative)
+
+The same steps by hand:
 
 ```bash
 npm install
@@ -86,6 +97,7 @@ Open [http://localhost:3000](http://localhost:3000) (public page) and [http://lo
 
 | Command | Description |
 | --- | --- |
+| `npm run setup` | One-command local setup (safe to re-run; skips steps already done) |
 | `npm run dev` / `build` / `start` | Run / build / serve the Next.js app |
 | `npm run lint` / `typecheck` | Lint / type-check all packages |
 | `npm test` / `npm run test:coverage` | Unit tests / unit tests with the 100% coverage gate |

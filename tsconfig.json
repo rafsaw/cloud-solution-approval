@@ -1,7 +1,9 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
   },
-  "include": ["vitest.config.mts", "test/**/*.ts"]
+  "include": ["vitest.config.mts", "test/**/*.ts", "scripts/**/*.ts"]
 }

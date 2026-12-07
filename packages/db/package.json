@@ -10,6 +10,7 @@
     "migrate": "mikro-orm migration:up",
     "migration:create": "mikro-orm migration:create",
     "migration:check": "mikro-orm migration:check",
+    "migration:pending": "mikro-orm migration:pending",
     "seed": "mikro-orm seeder:run",
     "lint": "eslint",
     "typecheck": "tsc --noEmit"
