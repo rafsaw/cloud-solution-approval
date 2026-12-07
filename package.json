@@ -9,7 +9,7 @@
     "dev": "npm run dev -w @csa/app",
     "build": "npm run build -w @csa/app",
     "start": "npm run start -w @csa/app",
-    "lint": "eslint test vitest.config.mts && npm run lint --workspaces --if-present",
+    "lint": "eslint test scripts vitest.config.mts && npm run lint --workspaces --if-present",
     "typecheck": "tsc --noEmit && npm run typecheck --workspaces --if-present",
     "test": "vitest run --project unit --project unit-dom",
     "test:coverage": "vitest run --project unit --project unit-dom --coverage",

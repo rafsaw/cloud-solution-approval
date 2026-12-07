@@ -23,7 +23,7 @@ Risks: this journal file is also added by spec PR #8; merge #8 first, then merge
 
 ### Phase 1: npm run setup
 
-- [ ] 1.1 Step engine and quality-gate inclusions
+- [x] 1.1 Step engine and quality-gate inclusions
 - [ ] 1.2 System adapter and entry points
 - [ ] 1.3 AGENTS.md
 - [ ] 1.4 README
@@ -42,3 +42,8 @@ Risks: this journal file is also added by spec PR #8; merge #8 first, then merge
 - Covers: execution plan + Progress for `feat/local-setup-installer` (implementation of spec PR #8, closes #6).
 - Decisions/pitfalls: same journal continued (one file per task); spec not committed on this branch.
 - Remaining: steps 1.1–1.5.
+
+### 2026-12-06 — step 1.1: step engine and quality-gate inclusions
+- Covers: `scripts/setup/steps.ts` (six idempotent steps + `runSetup`, all I/O injected) with 27 unit tests; `scripts/` added to root lint, root tsconfig (`allowImportingTsExtensions`, `erasableSyntaxOnly`) and the unit/coverage includes; `migration:pending` script in `@csa/db`; `scripts/package.json` `type: module`.
+- Decisions/pitfalls: status lines use words plus symbols (`done`/`skipped`/`failed`), no colours; any uncertain detection falls through to the idempotent command.
+- Remaining: 1.2 system adapter + entry points, 1.3 AGENTS.md, 1.4 README, 1.5 manual verification.
