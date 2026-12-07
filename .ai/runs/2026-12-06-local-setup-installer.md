@@ -1,0 +1,44 @@
+# One-command idempotent local setup (`npm run setup`) — issue #6
+
+Goals:
+- Add `npm run setup`: runs README → Getting Started steps in order, skips steps already done, safe to re-run.
+- Update README (setup as recommended path, manual steps as alternative) and AGENTS.md.
+
+Spec: [.ai/specs/2026-12-06-local-setup-installer.md](../specs/2026-12-06-local-setup-installer.md)
+Status: in-progress
+
+## Execution plan (implementation PR)
+
+Source doc: .ai/specs/2026-12-06-local-setup-installer.md
+Engine: om-auto-create-pr (steps: 5, --loop: no)
+
+Goal: ship `npm run setup` exactly as the spec's Implementation Plan describes.
+Scope: `scripts/` (new), root `package.json`, `tsconfig.json`, `vitest.config.mts`, `packages/db/package.json`, `README.md`, `AGENTS.md`.
+Non-goals: app runtime code, schema, CI jobs, `db:down`/reset, `agent-browser install`, starting `npm run dev`.
+Risks: this journal file is also added by spec PR #8; merge #8 first, then merge `main` into this branch and keep this branch's version (it is a superset). The spec file itself is materialized from #8 for reference and is not committed here.
+
+## Progress
+
+> Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles.
+
+### Phase 1: npm run setup
+
+- [ ] 1.1 Step engine and quality-gate inclusions
+- [ ] 1.2 System adapter and entry points
+- [ ] 1.3 AGENTS.md
+- [ ] 1.4 README
+- [ ] 1.5 Manual verification
+
+---
+
+## Log
+
+### 2026-12-06 — spec for issue #6 (spec PR, design only)
+- Covers: spec with autonomous defaults A1–A5 (no `dev` at the end, TS in `scripts/setup/` via Node type stripping, Node 22.18+, seed detection via `psql` with idempotent fallback, no reset/browser install).
+- Decisions/pitfalls: the issue suggested `mikro-orm migration:check`, but that reports entity/schema drift, not pending migrations; the spec uses `migration:pending`. Scope review (fresh subagent): cohesive; merged config inclusions into the first code step (ESLint fails on a missing `scripts/` folder), added AGENTS.md update and `scripts/package.json` `type: module`.
+- Remaining: implementation PR (`om-auto-implement-spec`).
+
+### 2026-12-06 — execution plan for the implementation PR
+- Covers: execution plan + Progress for `feat/local-setup-installer` (implementation of spec PR #8, closes #6).
+- Decisions/pitfalls: same journal continued (one file per task); spec not committed on this branch.
+- Remaining: steps 1.1–1.5.
