@@ -166,7 +166,7 @@ export const setupSteps: readonly Step[] = [
 const symbols = { done: "✔", skipped: "–", failed: "✘" } as const;
 
 export function formatOutcome(name: string, outcome: StepOutcome): string {
-  return `${symbols[outcome.status]} ${name.padEnd(14)}${outcome.status} — ${outcome.detail}`;
+  return `${symbols[outcome.status]} ${name.padEnd(15)}${outcome.status} — ${outcome.detail}`;
 }
 
 /** Runs the steps in order and stops at the first failure. Returns the process exit code. */

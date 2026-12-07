@@ -6,6 +6,7 @@
     "packages/*"
   ],
   "scripts": {
+    "setup": "node scripts/setup.mjs",
     "dev": "npm run dev -w @csa/app",
     "build": "npm run build -w @csa/app",
     "start": "npm run start -w @csa/app",

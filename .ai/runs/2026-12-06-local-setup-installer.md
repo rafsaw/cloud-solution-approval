@@ -23,8 +23,8 @@ Risks: this journal file is also added by spec PR #8; merge #8 first, then merge
 
 ### Phase 1: npm run setup
 
-- [x] 1.1 Step engine and quality-gate inclusions
-- [ ] 1.2 System adapter and entry points
+- [x] 1.1 Step engine and quality-gate inclusions — ba1a524
+- [x] 1.2 System adapter and entry points
 - [ ] 1.3 AGENTS.md
 - [ ] 1.4 README
 - [ ] 1.5 Manual verification
@@ -47,3 +47,8 @@ Risks: this journal file is also added by spec PR #8; merge #8 first, then merge
 - Covers: `scripts/setup/steps.ts` (six idempotent steps + `runSetup`, all I/O injected) with 27 unit tests; `scripts/` added to root lint, root tsconfig (`allowImportingTsExtensions`, `erasableSyntaxOnly`) and the unit/coverage includes; `migration:pending` script in `@csa/db`; `scripts/package.json` `type: module`.
 - Decisions/pitfalls: status lines use words plus symbols (`done`/`skipped`/`failed`), no colours; any uncertain detection falls through to the idempotent command.
 - Remaining: 1.2 system adapter + entry points, 1.3 AGENTS.md, 1.4 README, 1.5 manual verification.
+
+### 2026-12-06 — step 1.2: system adapter and entry points
+- Covers: `scripts/setup/system.ts` (spawnSync/fs/stdout; npm via shell on Windows; `.env` copy with `COPYFILE_EXCL`), `main.ts`, plain-JS `scripts/setup.mjs` (Node 22.18+ gate, then dynamic `.ts` import), root `"setup"` script; 10 more unit tests, coverage 100 %.
+- Decisions/pitfalls: a first real run in this worktree hit "port 5432 is already allocated" (the main checkout's DB) and printed the POSTGRES_PORT hint as designed; column width widened to fit `prerequisites`.
+- Remaining: 1.3 AGENTS.md, 1.4 README, 1.5 manual verification (use POSTGRES_PORT, not stopping the main DB).

@@ -217,8 +217,8 @@ describe("runSetup", () => {
     expect(runSetup(deps, steps)).toBe(0);
     expect(deps.lines).toEqual([
       "Cloud Solution Approval — local setup",
-      "✔ first         done — did it",
-      "– second        skipped — already there",
+      "✔ first          done — did it",
+      "– second         skipped — already there",
       "",
       "Setup complete. Next: npm run dev → http://localhost:3000 and http://localhost:3000/admin",
     ]);
@@ -229,7 +229,7 @@ describe("runSetup", () => {
     const last = step("never", { status: "done", detail: "" });
     const steps = [step("broken", { status: "failed", detail: "boom", hint: "fix it" }), last];
     expect(runSetup(deps, steps)).toBe(1);
-    expect(deps.lines.slice(1)).toEqual(["✘ broken        failed — boom", "  → fix it"]);
+    expect(deps.lines.slice(1)).toEqual(["✘ broken         failed — boom", "  → fix it"]);
     expect(last.execute).not.toHaveBeenCalled();
   });
 
