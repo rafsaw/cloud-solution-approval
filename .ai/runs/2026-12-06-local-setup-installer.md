@@ -4,12 +4,12 @@ Goals:
 - Add `npm run setup`: runs README → Getting Started steps in order, skips steps already done, safe to re-run.
 - Update README (setup as recommended path, manual steps as alternative) and AGENTS.md.
 
-Spec: [.ai/specs/2026-12-06-local-setup-installer.md](../specs/2026-12-06-local-setup-installer.md)
+Spec: [.ai/specs/implemented/2026-12-06-local-setup-installer.md](../specs/implemented/2026-12-06-local-setup-installer.md)
 Status: done
 
 ## Execution plan (implementation PR)
 
-Source doc: .ai/specs/2026-12-06-local-setup-installer.md
+Source doc: .ai/specs/implemented/2026-12-06-local-setup-installer.md
 Engine: om-auto-create-pr (steps: 5, --loop: no)
 
 Goal: ship `npm run setup` exactly as the spec's Implementation Plan describes.
@@ -75,3 +75,8 @@ PR: #9
 - Decisions/pitfalls: `set_pipeline_label` needs `PIPELINE_LABELS` exported from `.ai/agentic.config.json`, or it only adds the new label.
 - Remaining: merge spec PR #8 first, then this PR (keep this branch's journal on the add/add conflict); afterwards `git mv` the spec to `.ai/specs/implemented/`.
 
+
+### 2026-12-06 — merge main after spec PR #8, spec to implemented/
+- Covers: merged `origin/main` (spec PR #8); resolved the add/add conflict on this journal by keeping this branch's version (main's copy was a strict subset, only `Status:` differed); `git mv` the spec to `.ai/specs/implemented/`; spec path updated in the header, plan `Source doc:` and `scripts/setup/steps.ts`.
+- Decisions/pitfalls: none.
+- Remaining: required CI checks on the new head, then merge.

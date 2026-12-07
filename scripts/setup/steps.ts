@@ -1,7 +1,7 @@
 /**
  * `npm run setup` — the README "Getting Started" steps as an idempotent sequence.
  * All I/O comes in through `SetupDeps`, so every skip/run/fail branch is unit-testable
- * without Docker or a database (spec `.ai/specs/2026-12-06-local-setup-installer.md`).
+ * without Docker or a database (spec `.ai/specs/implemented/2026-12-06-local-setup-installer.md`).
  */
 
 export type RunResult = { status: number; stdout: string; stderr: string };
