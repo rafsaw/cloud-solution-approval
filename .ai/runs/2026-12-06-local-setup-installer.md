@@ -24,9 +24,9 @@ Risks: this journal file is also added by spec PR #8; merge #8 first, then merge
 ### Phase 1: npm run setup
 
 - [x] 1.1 Step engine and quality-gate inclusions — ba1a524
-- [x] 1.2 System adapter and entry points
-- [ ] 1.3 AGENTS.md
-- [ ] 1.4 README
+- [x] 1.2 System adapter and entry points — a557ec7
+- [x] 1.3 AGENTS.md
+- [x] 1.4 README
 - [ ] 1.5 Manual verification
 
 ---
@@ -52,3 +52,8 @@ Risks: this journal file is also added by spec PR #8; merge #8 first, then merge
 - Covers: `scripts/setup/system.ts` (spawnSync/fs/stdout; npm via shell on Windows; `.env` copy with `COPYFILE_EXCL`), `main.ts`, plain-JS `scripts/setup.mjs` (Node 22.18+ gate, then dynamic `.ts` import), root `"setup"` script; 10 more unit tests, coverage 100 %.
 - Decisions/pitfalls: a first real run in this worktree hit "port 5432 is already allocated" (the main checkout's DB) and printed the POSTGRES_PORT hint as designed; column width widened to fit `prerequisites`.
 - Remaining: 1.3 AGENTS.md, 1.4 README, 1.5 manual verification (use POSTGRES_PORT, not stopping the main DB).
+
+### 2026-12-06 — steps 1.3–1.4: AGENTS.md and README
+- Covers: AGENTS.md (layout tree, root tsconfig scope, coverage scope and unit-test location now include `scripts/`, `npm run setup` in Commands); README Getting Started with `npm run setup` as the recommended path, manual steps kept under "Manual setup (alternative)", Node 22.18+, Scripts table.
+- Decisions/pitfalls: none.
+- Remaining: 1.5 manual verification.

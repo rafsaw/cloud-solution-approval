@@ -51,6 +51,7 @@ packages/
 ├── db/    @csa/db    data management: MikroORM config, entities, migrations, seeders
 └── ui/    @csa/ui    reusable UI: shadcn/ui components, cn(), shadcn theme (globals.css)
 test/                 shared test helpers (server-only stub, DOM setup, fixtures, Server Component renderer)
+scripts/              root tooling in TypeScript run by Node type stripping (setup.mjs + setup/: `npm run setup`)
 vitest.config.mts     test projects: unit, unit-dom, integration; coverage gate
 .github/workflows/    CI
 ```
@@ -64,7 +65,7 @@ vitest.config.mts     test projects: unit, unit-dom, integration; coverage gate
 - **`app`** wires things together: DI registrations, application services, pages, route handlers, server actions.
 - Packages are consumed **as TypeScript source** (no build step): each package's `exports` points at `src/`. Turbopack transpiles workspace packages automatically.
 - Internal dependencies are declared as `"@csa/<name>": "*"`. Add dependencies to the package that uses them: `npm install <pkg> -w @csa/<name>`. Shared dev tooling (TypeScript, ESLint) lives in the root `package.json`.
-- Shared compiler settings: `tsconfig.base.json`; each package extends it (the root `tsconfig.json` covers only `vitest.config.mts` and `test/`). One ESLint config for all packages: the root `eslint.config.mjs` (Next.js rules, type-aware rules, package and layer boundaries). Do not add per-package ESLint configs.
+- Shared compiler settings: `tsconfig.base.json`; each package extends it (the root `tsconfig.json` covers only `vitest.config.mts`, `test/` and `scripts/`). One ESLint config for all packages: the root `eslint.config.mjs` (Next.js rules, type-aware rules, package and layer boundaries). Do not add per-package ESLint configs.
 
 ## Data layer (MikroORM)
 
@@ -234,7 +235,7 @@ Source: spec `.ai/specs/implemented/2026-12-06-ci-and-testing.md`; principles fr
 
 ### Coverage rule
 
-- **Every new feature and every change ships with unit tests that keep coverage at 100 %** — statements, branches, functions and lines — for `packages/*/src/**`. `npm run test:coverage` fails below 100 %, and so does the CI `unit` job.
+- **Every new feature and every change ships with unit tests that keep coverage at 100 %** — statements, branches, functions and lines — for `packages/*/src/**` and `scripts/**`. `npm run test:coverage` fails below 100 %, and so does the CI `unit` job.
 - Write the tests together with the code, in the same commit. Untested code is not done.
 - Do not lower the thresholds, add coverage exclusions or use `/* v8 ignore */` comments to reach 100 %. The only exclusion is generated migrations (run by the integration setup). Another exclusion needs agreement and a comment with the reason in `vitest.config.mts`.
 - If code cannot be covered without contortions, change the design (inject the dependency, split the function) instead of skipping it.
@@ -243,7 +244,7 @@ Source: spec `.ai/specs/implemented/2026-12-06-ci-and-testing.md`; principles fr
 
 | Kind | Where | Runs with |
 | --- | --- | --- |
-| Unit (`*.test.ts`, node) | Next to the source file in `packages/*/src/` | `npm test`, `npm run test:coverage` |
+| Unit (`*.test.ts`, node) | Next to the source file in `packages/*/src/` or `scripts/` | `npm test`, `npm run test:coverage` |
 | Unit, components (`*.test.tsx`, jsdom) | Next to the component | same |
 | Integration | `packages/app/tests/integration/*.test.ts` | `npm run test:integration` |
 
@@ -267,6 +268,7 @@ Use **only fictional** company, vendor and project names (and `.example` domains
 
 | Command | What it does |
 | --- | --- |
+| `npm run setup` | Idempotent local setup: prerequisites, `npm install`, `.env`, PostgreSQL, migrations, seed; skips steps already done |
 | `npm run dev` / `build` / `start` | Next.js app (`@csa/app`) |
 | `npm run lint` / `npm run typecheck` | All workspaces |
 | `npm test` | Unit tests |
