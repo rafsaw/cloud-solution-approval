@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncOptionsWithStringEncoding } from "node:child_process";
 import { constants, copyFileSync, existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { SetupDeps } from "./steps.ts";
@@ -8,15 +8,19 @@ export function createSystem(root: string, platform: NodeJS.Platform, nodeVersio
   return {
     nodeVersion,
     run: (command, args, options = {}) => {
-      const result = spawnSync(command, args, {
+      const spawnOptions: SpawnSyncOptionsWithStringEncoding = {
         cwd: root,
         encoding: "utf8",
         stdio: options.capture === true ? ["ignore", "pipe", "pipe"] : "inherit",
-        // npm is `npm.cmd` on Windows, which only resolves through a shell.
-        shell: platform === "win32" && command === "npm",
-      });
+      };
+      // npm is `npm.cmd` on Windows, which only resolves through a shell. The installer passes only
+      // fixed arguments, so one command string is safe and avoids Node's DEP0190 (args + shell) warning.
+      const result =
+        platform === "win32" && command === "npm"
+          ? spawnSync([command, ...args].join(" "), { ...spawnOptions, shell: true })
+          : spawnSync(command, args, spawnOptions);
       // `status` is null when the process could not start (e.g. docker not installed) or was killed.
-      return { status: result.status ?? 1, stdout: result.stdout ?? "" };
+      return { status: result.status ?? 1, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
     },
     exists: (path) => existsSync(join(root, path)),
     mtimeMs: (path) => statSync(join(root, path)).mtimeMs,

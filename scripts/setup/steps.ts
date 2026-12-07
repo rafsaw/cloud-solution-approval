@@ -4,7 +4,7 @@
  * without Docker or a database (spec `.ai/specs/2026-12-06-local-setup-installer.md`).
  */
 
-export type RunResult = { status: number; stdout: string };
+export type RunResult = { status: number; stdout: string; stderr: string };
 
 export type SetupDeps = {
   nodeVersion: string;
@@ -27,11 +27,19 @@ export type Step = { name: string; execute: (deps: SetupDeps) => StepOutcome };
 const composeService = "postgres";
 const dbUser = "csa";
 const dbName = "cloud_solution_approval";
+// MikroORM table of the `Vendor` entity (snake_case default).
+const vendorTable = "vendor";
 
 const capture = { capture: true } as const;
 
 function failed(detail: string, hint: string): StepOutcome {
   return { status: "failed", detail, hint };
+}
+
+/** First line of a captured stderr, so the user sees the tool's own reason (e.g. docker.sock permission denied). */
+function reason(result: RunResult): string {
+  const firstLine = result.stderr.trim().split("\n", 1).join("");
+  return firstLine === "" ? "" : `: ${firstLine}`;
 }
 
 export const prerequisites: Step = {
@@ -40,14 +48,14 @@ export const prerequisites: Step = {
     const docker = run("docker", ["info", "--format", "{{.ServerVersion}}"], capture);
     if (docker.status !== 0) {
       return failed(
-        "Docker is not running (docker info failed)",
+        `Docker is not running (docker info failed${reason(docker)})`,
         "Install Docker, or start Docker Desktop / the docker service, then re-run npm run setup.",
       );
     }
     const compose = run("docker", ["compose", "version", "--short"], capture);
     if (compose.status !== 0) {
       return failed(
-        "Docker Compose v2 is not available (docker compose version failed)",
+        `Docker Compose v2 is not available (docker compose version failed${reason(compose)})`,
         "Install the Docker Compose plugin, then re-run npm run setup.",
       );
     }
@@ -61,6 +69,8 @@ export const prerequisites: Step = {
 export const dependencies: Step = {
   name: "dependencies",
   execute: ({ run, exists, mtimeMs }) => {
+    // Timestamps, not hashes: a checkout that rewrites an identical lockfile only costs one extra
+    // `npm install`, which is a fast no-op. Accepted to keep the check dependency-free.
     const installed = "node_modules/.package-lock.json";
     if (exists(installed) && mtimeMs(installed) >= mtimeMs("package-lock.json")) {
       return { status: "skipped", detail: "node_modules up to date" };
@@ -137,7 +147,7 @@ export const seedData: Step = {
   execute: ({ run }) => {
     const count = run(
       "docker",
-      ["compose", "exec", "-T", composeService, "psql", "-U", dbUser, "-d", dbName, "-tAc", "select count(*) from vendor"],
+      ["compose", "exec", "-T", composeService, "psql", "-U", dbUser, "-d", dbName, "-tAc", `select count(*) from ${vendorTable}`],
       capture,
     );
     // Any doubt (query failed, table missing, other database in .env) → run the seeder; it is idempotent.

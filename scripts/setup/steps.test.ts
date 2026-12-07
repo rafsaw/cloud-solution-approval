@@ -14,8 +14,10 @@ import {
 
 type Responder = (command: string, args: readonly string[]) => RunResult;
 
-const ok = (stdout = ""): RunResult => ({ status: 0, stdout });
-const fail: RunResult = { status: 1, stdout: "" };
+const ok = (stdout = ""): RunResult => ({ status: 0, stdout, stderr: "" });
+const fail: RunResult = { status: 1, stdout: "", stderr: "" };
+
+// `as unknown` below: Vitest asymmetric matchers are typed `any`; the cast satisfies no-unsafe rules.
 
 function fakeDeps(overrides: Partial<SetupDeps> & { respond?: Responder } = {}): SetupDeps & {
   lines: string[];
@@ -65,6 +67,14 @@ describe("prerequisites", () => {
     expect(prerequisites.execute(deps)).toMatchObject({
       status: "failed",
       detail: expect.stringContaining("Docker is not running") as unknown,
+    });
+  });
+
+  it("adds the first line of Docker's own error to the failure detail", () => {
+    const denied: RunResult = { status: 1, stdout: "", stderr: "permission denied on docker.sock\nmore\n" };
+    const deps = fakeDeps({ respond: byPrefix({ "docker info": denied }) });
+    expect(prerequisites.execute(deps)).toMatchObject({
+      detail: "Docker is not running (docker info failed: permission denied on docker.sock)",
     });
   });
 

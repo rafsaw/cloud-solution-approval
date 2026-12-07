@@ -62,3 +62,8 @@ Risks: this journal file is also added by spec PR #8; merge #8 first, then merge
 - Covers: in this worktree (own Compose project/volume, `POSTGRES_PORT=5433`, `.env` port 5433, main DB left running): run 1 → database/migrations/seed `done`; run 2 → every step after prerequisites `skipped`; raw `migration:pending` prints `No pending migrations` and the `psql` count prints `2`, matching the unit-test fakes. Touching `package-lock.json` re-runs `npm install` (lockfile unchanged); no `docker` on PATH → prerequisites `failed` with hint, exit 1; `npm run dev` serves `/` and `/admin` (200, seeded data); missing `.env` → `done — created from .env.example`.
 - Decisions/pitfalls: Docker daemon-stopped case simulated by removing the docker CLI from PATH (same code path: `docker info` fails); stopping the real daemon was not done.
 - Remaining: full validation gate, review loop.
+
+### 2026-12-06 — review fixes (om-auto-review-pr, independent reviewer: approve, minors only)
+- Covers: Docker's own stderr reason in prerequisite failures; Windows npm as one shell string (no DEP0190); Node 23.0–23.5 rejected by the entry gate; root `engines: node >=22.18` (+ lockfile sync); `vendor` table in the keep-in-sync constants; comments on the timestamp heuristic and test casts.
+- Decisions/pitfalls: `split()[0] ?? ""` left an unreachable branch under the 100 % gate → `split("\n", 1).join("")`. Declined: hashing the lockfile (timestamp false positives only cost a no-op install). Spec UI example shows `skipped (…)` while code prints `skipped — …`; code kept, spec example is cosmetic.
+- Remaining: summary comment, ready flip.

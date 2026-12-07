@@ -25,21 +25,24 @@ describe("createSystem", () => {
   });
 
   it("captures stdout from the repo root when asked", () => {
-    vi.mocked(spawnSync).mockReturnValue({ status: 0, stdout: "28.1.0\n" } as never);
+    vi.mocked(spawnSync).mockReturnValue({ status: 0, stdout: "28.1.0\n", stderr: "warn\n" } as never);
     const result = createSystem(root, "linux", "22").run("docker", ["info"], { capture: true });
-    expect(result).toEqual({ status: 0, stdout: "28.1.0\n" });
+    expect(result).toEqual({ status: 0, stdout: "28.1.0\n", stderr: "warn\n" });
     expect(spawnSync).toHaveBeenCalledWith("docker", ["info"], {
       cwd: root,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
-      shell: false,
     });
   });
 
   it("streams output to the terminal by default", () => {
-    vi.mocked(spawnSync).mockReturnValue({ status: 0, stdout: null } as never);
-    expect(createSystem(root, "linux", "22").run("npm", ["install"])).toEqual({ status: 0, stdout: "" });
-    expect(vi.mocked(spawnSync).mock.calls[0]?.[2]).toMatchObject({ stdio: "inherit", shell: false });
+    vi.mocked(spawnSync).mockReturnValue({ status: 0, stdout: null, stderr: null } as never);
+    expect(createSystem(root, "linux", "22").run("npm", ["install"])).toEqual({
+      status: 0,
+      stdout: "",
+      stderr: "",
+    });
+    expect(spawnSync).toHaveBeenCalledWith("npm", ["install"], expect.objectContaining({ stdio: "inherit" }));
   });
 
   it("treats a process that could not start as a failure", () => {
@@ -47,13 +50,19 @@ describe("createSystem", () => {
     expect(createSystem(root, "linux", "22").run("docker", ["info"]).status).toBe(1);
   });
 
-  it.each([
-    ["npm", true],
-    ["docker", false],
-  ])("on Windows runs %s through a shell: %s", (command, isShell) => {
+  it("on Windows runs npm as one shell command string (npm.cmd, no DEP0190 warning)", () => {
     vi.mocked(spawnSync).mockReturnValue({ status: 0, stdout: "" } as never);
-    createSystem(root, "win32", "22").run(command, []);
-    expect(vi.mocked(spawnSync).mock.calls[0]?.[2]).toMatchObject({ shell: isShell });
+    createSystem(root, "win32", "22").run("npm", ["run", "db:migrate"]);
+    expect(spawnSync).toHaveBeenCalledWith(
+      "npm run db:migrate",
+      expect.objectContaining({ shell: true, stdio: "inherit" }),
+    );
+  });
+
+  it("on Windows runs other commands without a shell", () => {
+    vi.mocked(spawnSync).mockReturnValue({ status: 0, stdout: "" } as never);
+    createSystem(root, "win32", "22").run("docker", ["info"]);
+    expect(spawnSync).toHaveBeenCalledWith("docker", ["info"], expect.not.objectContaining({ shell: true }));
   });
 
   it("resolves file checks against the repo root", () => {
