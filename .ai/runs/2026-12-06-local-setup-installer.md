@@ -5,7 +5,7 @@ Goals:
 - Update README (setup as recommended path, manual steps as alternative) and AGENTS.md.
 
 Spec: [.ai/specs/2026-12-06-local-setup-installer.md](../specs/2026-12-06-local-setup-installer.md)
-Status: in-progress
+Status: done
 
 ## Execution plan (implementation PR)
 
@@ -19,6 +19,8 @@ Risks: this journal file is also added by spec PR #8; merge #8 first, then merge
 
 ## Progress
 
+PR: #9
+
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles.
 
 ### Phase 1: npm run setup
@@ -27,7 +29,7 @@ Risks: this journal file is also added by spec PR #8; merge #8 first, then merge
 - [x] 1.2 System adapter and entry points — a557ec7
 - [x] 1.3 AGENTS.md — 32c9e83
 - [x] 1.4 README — 32c9e83
-- [x] 1.5 Manual verification
+- [x] 1.5 Manual verification — 23f2d9e
 
 ---
 
@@ -67,3 +69,9 @@ Risks: this journal file is also added by spec PR #8; merge #8 first, then merge
 - Covers: Docker's own stderr reason in prerequisite failures; Windows npm as one shell string (no DEP0190); Node 23.0–23.5 rejected by the entry gate; root `engines: node >=22.18` (+ lockfile sync); `vendor` table in the keep-in-sync constants; comments on the timestamp heuristic and test casts.
 - Decisions/pitfalls: `split()[0] ?? ""` left an unreachable branch under the 100 % gate → `split("\n", 1).join("")`. Declined: hashing the lockfile (timestamp false positives only cost a no-op install). Spec UI example shows `skipped (…)` while code prints `skipped — …`; code kept, spec example is cosmetic.
 - Remaining: summary comment, ready flip.
+
+### 2026-12-06 — run complete
+- Covers: Progress closed (all steps `[x]`), PR #9 ready and approved by the review pass (comment review; self-approval is impossible on GitHub), journal status `done`.
+- Decisions/pitfalls: `set_pipeline_label` needs `PIPELINE_LABELS` exported from `.ai/agentic.config.json`, or it only adds the new label.
+- Remaining: merge spec PR #8 first, then this PR (keep this branch's journal on the add/add conflict); afterwards `git mv` the spec to `.ai/specs/implemented/`.
+
