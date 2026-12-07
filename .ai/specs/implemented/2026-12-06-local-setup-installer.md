@@ -97,7 +97,7 @@ Each status is shown as a word (`done` / `skipped` / `failed`) as well as a symb
 | Docker CLI missing / daemon stopped | `failed prerequisites — Docker is not running (docker info failed). Start Docker Desktop / the docker service and re-run npm run setup.`; exit 1 |
 | `npm install` fails (network) | step `dependencies` failed, npm's own output is shown above; re-run resumes |
 | Port 5432 already used by another PostgreSQL | step `database` failed; hint: stop the other server, or set `POSTGRES_PORT` and the matching port in `DATABASE_URL` in `.env` |
-| `.env` exists but is edited (other port/DB) | `.env` is kept. Later steps use it as-is. Step 5 reads the count from the Compose container; if that is not the database `.env` points at, the query fails and the seeder runs, which is idempotent. |
+| `.env` exists but is edited (other port/DB) | `.env` is kept. Later steps use it as-is. Step 5 reads the count from the default database in the Compose container (`cloud_solution_approval`). If `.env` points at another server, the query fails and the seeder runs, which is idempotent. **Known limitation:** if `.env` names a *different database in the same container* and the default database already has vendors, the step reports `skipped` and the `.env` database stays unseeded; run `npm run db:seed` by hand in that case. |
 | Migration fails | step `migrations` failed with MikroORM's output; seed is not attempted |
 | `package-lock.json` changed after a `git pull` | lockfile newer than `node_modules/.package-lock.json`, so `npm install` runs again |
 | Run from a sub-directory (`packages/app`) | npm resolves the root script; paths are resolved from the script file, so the same behaviour |

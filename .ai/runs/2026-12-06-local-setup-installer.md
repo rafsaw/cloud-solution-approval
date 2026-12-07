@@ -80,3 +80,8 @@ PR: #9
 - Covers: merged `origin/main` (spec PR #8); resolved the add/add conflict on this journal by keeping this branch's version (main's copy was a strict subset, only `Status:` differed); `git mv` the spec to `.ai/specs/implemented/`; spec path updated in the header, plan `Source doc:` and `scripts/setup/steps.ts`.
 - Decisions/pitfalls: none.
 - Remaining: required CI checks on the new head, then merge.
+
+### 2026-12-06 — code-review minors (om-code-review: approve, 3 minors + 1 nit)
+- Covers: seed-check limitation (`.env` naming another DB in the same container → step skipped) documented in the spec edge cases and README; reason for covering only `scripts/**/*.ts` (`setup.mjs` is the plain-JS version gate) in `vitest.config.mts` and AGENTS.md; three tooling lessons (`migration:check` vs `migration:pending`, Windows `npm.cmd` + DEP0190, ESLint on a missing folder); `tsconfig.json` arrays back on one line.
+- Decisions/pitfalls: seed check kept on the Compose default DB (reading `DATABASE_URL` would mean `process.env` outside `env.ts`); documenting the limit was enough.
+- Remaining: CI on the new head, then merge.

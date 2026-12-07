@@ -76,7 +76,7 @@ npm run setup
 npm run dev
 ```
 
-`npm run setup` checks the prerequisites, then installs dependencies, creates `.env` from `.env.example`, starts PostgreSQL in Docker, applies migrations and loads fictional example data. It is safe to run again at any time: each step is skipped when it is already done (an existing `.env` is never overwritten), and after a failure it prints a hint, so you fix the cause and re-run it.
+`npm run setup` checks the prerequisites, then installs dependencies, creates `.env` from `.env.example`, starts PostgreSQL in Docker, applies migrations and loads fictional example data. It is safe to run again at any time: each step is skipped when it is already done (an existing `.env` is never overwritten), and after a failure it prints a hint, so you fix the cause and re-run it. The seed check looks at the default Compose database (`cloud_solution_approval`); if your `.env` points at a different database, run `npm run db:seed` yourself.
 
 ### Manual setup (alternative)
 

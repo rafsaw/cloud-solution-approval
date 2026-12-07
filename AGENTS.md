@@ -235,7 +235,7 @@ Source: spec `.ai/specs/implemented/2026-12-06-ci-and-testing.md`; principles fr
 
 ### Coverage rule
 
-- **Every new feature and every change ships with unit tests that keep coverage at 100 %** — statements, branches, functions and lines — for `packages/*/src/**` and `scripts/**`. `npm run test:coverage` fails below 100 %, and so does the CI `unit` job.
+- **Every new feature and every change ships with unit tests that keep coverage at 100 %** — statements, branches, functions and lines — for `packages/*/src/**` and `scripts/**/*.ts` (the plain-JS entry `scripts/setup.mjs` holds only the Node version gate). `npm run test:coverage` fails below 100 %, and so does the CI `unit` job.
 - Write the tests together with the code, in the same commit. Untested code is not done.
 - Do not lower the thresholds, add coverage exclusions or use `/* v8 ignore */` comments to reach 100 %. The only exclusion is generated migrations (run by the integration setup). Another exclusion needs agreement and a comment with the reason in `vitest.config.mts`.
 - If code cannot be covered without contortions, change the design (inject the dependency, split the function) instead of skipping it.

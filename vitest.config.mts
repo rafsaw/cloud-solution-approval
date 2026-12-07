@@ -18,6 +18,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       // scripts/: root tooling such as the `npm run setup` installer (spec 2026-12-06-local-setup-installer).
+      // Only `.ts`: `scripts/setup.mjs` is plain JS on purpose (it must run on Node < 22.18 to print the
+      // upgrade message) and holds only the Node version gate plus a dynamic import of `setup/main.ts`.
       include: ["packages/*/src/**/*.{ts,tsx}", "scripts/**/*.ts"],
       exclude: [
         "**/*.test.{ts,tsx}",
