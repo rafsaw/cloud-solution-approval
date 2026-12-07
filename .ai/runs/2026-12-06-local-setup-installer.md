@@ -25,9 +25,9 @@ Risks: this journal file is also added by spec PR #8; merge #8 first, then merge
 
 - [x] 1.1 Step engine and quality-gate inclusions — ba1a524
 - [x] 1.2 System adapter and entry points — a557ec7
-- [x] 1.3 AGENTS.md
-- [x] 1.4 README
-- [ ] 1.5 Manual verification
+- [x] 1.3 AGENTS.md — 32c9e83
+- [x] 1.4 README — 32c9e83
+- [x] 1.5 Manual verification
 
 ---
 
@@ -57,3 +57,8 @@ Risks: this journal file is also added by spec PR #8; merge #8 first, then merge
 - Covers: AGENTS.md (layout tree, root tsconfig scope, coverage scope and unit-test location now include `scripts/`, `npm run setup` in Commands); README Getting Started with `npm run setup` as the recommended path, manual steps kept under "Manual setup (alternative)", Node 22.18+, Scripts table.
 - Decisions/pitfalls: none.
 - Remaining: 1.5 manual verification.
+
+### 2026-12-06 — step 1.5: manual verification
+- Covers: in this worktree (own Compose project/volume, `POSTGRES_PORT=5433`, `.env` port 5433, main DB left running): run 1 → database/migrations/seed `done`; run 2 → every step after prerequisites `skipped`; raw `migration:pending` prints `No pending migrations` and the `psql` count prints `2`, matching the unit-test fakes. Touching `package-lock.json` re-runs `npm install` (lockfile unchanged); no `docker` on PATH → prerequisites `failed` with hint, exit 1; `npm run dev` serves `/` and `/admin` (200, seeded data); missing `.env` → `done — created from .env.example`.
+- Decisions/pitfalls: Docker daemon-stopped case simulated by removing the docker CLI from PATH (same code path: `docker info` fails); stopping the real daemon was not done.
+- Remaining: full validation gate, review loop.
